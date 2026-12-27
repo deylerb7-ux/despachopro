@@ -1,0 +1,3148 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DespachoPro - Sistema de Gestión de Notas de Entrega</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%232563eb'/%3E%3Cstop offset='100%25' stop-color='%234338ca'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Crect x='9' y='18' width='29' height='22' rx='3' fill='%23ffffff'/%3E%3Crect x='14' y='23' width='18' height='2.8' rx='1.4' fill='%232563eb'/%3E%3Crect x='14' y='28.5' width='13' height='2.5' rx='1.25' fill='%2394a3b8'/%3E%3Crect x='14' y='33.5' width='10' height='2.5' rx='1.25' fill='%2394a3b8'/%3E%3Cpath d='M38 24 H48 L55 32 V40 H38 Z' fill='%23e0e7ff'/%3E%3Cpath d='M41 27 H47 L51.5 32 H41 Z' fill='%232563eb'/%3E%3Ccircle cx='20' cy='43' r='5.5' fill='%231e293b' stroke='%23ffffff' stroke-width='2'/%3E%3Ccircle cx='46' cy='43' r='5.5' fill='%231e293b' stroke='%23ffffff' stroke-width='2'/%3E%3Ccircle cx='35' cy='16' r='6.5' fill='%2310b981' stroke='%23ffffff' stroke-width='1.8'/%3E%3Cpath d='M32.2 16.2 L34.2 18.2 L38 14.3' fill='none' stroke='%23ffffff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+        }
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            #printable-area, #printable-area * {
+                visibility: visible;
+            }
+            #printable-area {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                padding: 20px;
+                background: white;
+            }
+            .no-print {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- PANTALLA DE ACCESO (LOGIN) -->
+    <div id="login-screen" class="fixed inset-0 z-[100] bg-slate-900/95 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden">
+            <div class="bg-gradient-to-r from-blue-700 to-indigo-700 px-6 py-6 text-white text-center">
+                <div class="w-12 h-12 rounded-2xl bg-white/15 flex items-center justify-center mx-auto mb-3">
+                    <i data-lucide="shield-check" class="w-6 h-6 text-white"></i>
+                </div>
+                <h2 class="text-xl font-extrabold tracking-tight">DespachoPro</h2>
+                <p class="text-xs text-blue-100 mt-1">Control de Acceso y Trazabilidad de Notas</p>
+            </div>
+            <form id="form-login" onsubmit="handleLogin(event)" class="p-6 space-y-4">
+                <div id="login-error" class="hidden p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-semibold"></div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Usuario</label>
+                    <input type="text" id="login-username" required autocomplete="username" placeholder="Ej. admin" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Clave</label>
+                    <input type="password" id="login-password" required autocomplete="current-password" placeholder="••••••••" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
+                </div>
+                <button type="submit" class="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold shadow-sm shadow-blue-600/20 transition-all">
+                    Ingresar al Sistema
+                </button>
+                <p class="text-[11px] text-slate-400 text-center pt-1">
+                    Acceso inicial Administrador: <span class="font-semibold text-slate-600">admin</span> / <span class="font-semibold text-slate-600">admin123</span>
+                </p>
+            </form>
+        </div>
+    </div>
+
+    <!-- Barra de Navegación Superior -->
+    <header class="bg-white border-b border-slate-200/80 sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-4">
+            <!-- Identidad de la Empresa Activa -->
+            <div class="flex items-center gap-3.5 min-w-0">
+                <div class="w-3.5 h-3.5 rounded-full bg-blue-600 flex-shrink-0 shadow-sm shadow-blue-600/30"></div>
+                <div class="min-w-0">
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight tracking-tight truncate" id="header-company-name">ALIMENTOS SATVICOS 23-11-1926, C.A.</h1>
+                        <span id="header-company-rif" class="hidden md:inline-block text-[11px] font-medium px-2 py-0.5 bg-slate-100 text-slate-600 rounded-md">J-31423813-2</span>
+                        <button type="button" id="cloud-status-badge" onclick="if(window.manualFirebaseSync) window.manualFirebaseSync();" title="Clic para sincronizar ahora con Firebase" class="inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200 cursor-pointer hover:opacity-90 transition-opacity">
+                            <span id="cloud-status-dot" class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
+                            <span id="cloud-status-text">Conectando Firebase...</span>
+                        </button>
+                        <div id="online-users-bar" class="hidden inline-flex items-center gap-1.5 flex-wrap"></div>
+                    </div>
+                    <p class="text-xs text-slate-500 hidden sm:block truncate">Control y Trazabilidad de Notas de Entrega</p>
+                </div>
+            </div>
+
+            <!-- Botones de Acción y Selector de Empresa -->
+            <div class="flex items-center gap-2 sm:gap-2.5 flex-wrap">
+                <div class="relative">
+                    <select id="header-company-select" onchange="switchActiveCompany(this.value)" title="Cambiar empresa emisora" class="appearance-none pl-3 pr-8 py-2 bg-slate-100 hover:bg-slate-200/80 text-slate-700 text-xs sm:text-sm font-medium rounded-xl border border-slate-200/60 focus:outline-none focus:ring-2 focus:ring-blue-500/20 cursor-pointer max-w-[165px] sm:max-w-[230px] truncate transition-colors">
+                    </select>
+                    <i data-lucide="chevrons-up-down" class="w-3.5 h-3.5 text-slate-500 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                </div>
+
+                <button type="button" onclick="openModal('modal-empresa')" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200/80 text-slate-700 text-xs sm:text-sm font-medium transition-colors flex items-center gap-1.5">
+                    <i data-lucide="building-2" class="w-4 h-4 text-slate-500"></i>
+                    <span>Empresas</span>
+                </button>
+                <button type="button" onclick="openModal('modal-clientes')" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200/80 text-slate-700 text-xs sm:text-sm font-medium transition-colors flex items-center gap-1.5">
+                    <i data-lucide="users" class="w-4 h-4 text-slate-500"></i>
+                    <span>Clientes</span>
+                </button>
+                <button type="button" onclick="openModal('modal-productos')" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200/80 text-slate-700 text-xs sm:text-sm font-medium transition-colors flex items-center gap-1.5">
+                    <i data-lucide="package-search" class="w-4 h-4 text-slate-500"></i>
+                    <span>Productos</span>
+                </button>
+                <button type="button" onclick="openModal('modal-datos')" class="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs sm:text-sm font-medium transition-colors flex items-center gap-1.5">
+                    <i data-lucide="database" class="w-4 h-4 text-slate-500"></i>
+                    <span>Datos</span>
+                </button>
+                <button type="button" onclick="openHistorialView()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200/80 text-slate-700 text-xs sm:text-sm font-medium transition-colors flex items-center gap-1.5">
+                    <i data-lucide="history" class="w-4 h-4 text-blue-600"></i>
+                    <span>Historial</span>
+                </button>
+                <button type="button" onclick="openNewNoteModal()" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-semibold shadow-sm shadow-blue-600/20 transition-all flex items-center gap-1.5">
+                    <i data-lucide="plus" class="w-4 h-4"></i>
+                    <span>Nueva Nota</span>
+                </button>
+                <button type="button" id="btn-nav-users" onclick="openModal('modal-usuarios')" class="hidden px-3.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs sm:text-sm font-semibold transition-colors flex items-center gap-1.5">
+                    <i data-lucide="shield" class="w-4 h-4"></i>
+                    <span>Usuarios</span>
+                </button>
+                <button type="button" onclick="openModal('modal-cambiar-clave')" title="Cambiar mi clave" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200/80 text-slate-700 text-xs sm:text-sm font-medium transition-colors flex items-center gap-1.5">
+                    <i data-lucide="key-round" class="w-4 h-4 text-amber-600"></i>
+                    <span class="hidden sm:inline">Mi Clave</span>
+                </button>
+                <button type="button" onclick="handleLogout()" title="Cerrar sesión" class="px-3 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs sm:text-sm font-semibold transition-colors flex items-center gap-1.5">
+                    <i data-lucide="log-out" class="w-4 h-4"></i>
+                    <span id="header-user-name" class="hidden md:inline max-w-[100px] truncate">Salir</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Contenido Principal -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
+
+        <!-- Tarjetas de Métricas (KPIs) -->
+        <section class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
+            <div onclick="setFilter('Todas'); document.getElementById('historial-section').scrollIntoView({ behavior: 'smooth' });" title="Ver todas las notas emitidas en el historial" class="cursor-pointer bg-white rounded-2xl border border-slate-200/80 hover:border-blue-300 p-5 sm:p-6 shadow-sm flex items-center justify-between transition-all">
+                <div>
+                    <p class="text-[11px] sm:text-xs font-semibold tracking-wider text-slate-500 uppercase">NOTAS EMITIDAS</p>
+                    <p id="stat-emitidas" class="text-3xl sm:text-4xl font-extrabold text-slate-900 my-1.5">0</p>
+                    <p class="text-xs text-slate-400">Histórico registrado (Clic para ver)</p>
+                </div>
+                <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-blue-50 flex items-center justify-center text-blue-600">
+                    <i data-lucide="file-text" class="w-6 h-6"></i>
+                </div>
+            </div>
+
+            <div onclick="setFilter('Pendiente'); document.getElementById('historial-section').scrollIntoView({ behavior: 'smooth' });" title="Filtrar notas pendientes en el historial" class="cursor-pointer bg-white rounded-2xl border border-slate-200/80 hover:border-amber-300 p-5 sm:p-6 shadow-sm flex items-center justify-between transition-all">
+                <div>
+                    <p class="text-[11px] sm:text-xs font-semibold tracking-wider text-slate-500 uppercase">PENDIENTES</p>
+                    <p id="stat-pendientes" class="text-3xl sm:text-4xl font-extrabold text-amber-600 my-1.5">0</p>
+                    <p class="text-xs text-slate-400">Por entregar / firmar</p>
+                </div>
+                <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-amber-50 flex items-center justify-center text-amber-600">
+                    <i data-lucide="clock" class="w-6 h-6"></i>
+                </div>
+            </div>
+
+            <div onclick="setFilter('Entregada'); document.getElementById('historial-section').scrollIntoView({ behavior: 'smooth' });" title="Filtrar notas entregadas en el historial" class="cursor-pointer bg-white rounded-2xl border border-slate-200/80 hover:border-emerald-300 p-5 sm:p-6 shadow-sm flex items-center justify-between transition-all">
+                <div>
+                    <p class="text-[11px] sm:text-xs font-semibold tracking-wider text-slate-500 uppercase">ENTREGADAS</p>
+                    <p id="stat-entregadas" class="text-3xl sm:text-4xl font-extrabold text-emerald-600 my-1.5">0</p>
+                    <p class="text-xs text-slate-400">Recibidas conforme</p>
+                </div>
+                <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-emerald-50 flex items-center justify-center text-emerald-600">
+                    <i data-lucide="check-circle-2" class="w-6 h-6"></i>
+                </div>
+            </div>
+        </section>
+
+        <!-- Historial de Notas de Entrega -->
+        <section id="historial-section" class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+            <div class="p-5 sm:p-6 border-b border-slate-100">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5">
+                    <div>
+                        <h2 class="text-lg sm:text-xl font-bold text-slate-900">Historial General de Notas de Entrega</h2>
+                        <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Consulta, edita, descarga en PDF, imprime o actualiza el estado de todos tus despachos (ordenado A–Z)</p>
+                    </div>
+                    <span id="historial-summary-badge" class="self-start sm:self-auto text-xs font-semibold px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700">Mostrando 0 de 0 notas</span>
+                </div>
+
+                <!-- Barra de Búsqueda y Filtros -->
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                    <div class="flex flex-col sm:flex-row flex-1 gap-3">
+                        <div class="relative flex-1">
+                            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                            <input type="text" id="search-input" oninput="renderTable()" placeholder="Buscar N°, cliente, RIF o producto..." class="w-full pl-10 pr-4 py-2.5 bg-white border border-slate-200 rounded-xl text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all">
+                        </div>
+                        <select id="filter-company-select" onchange="renderTable()" class="px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-xs sm:text-sm font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500/20">
+                            <option value="">Todas las empresas</option>
+                        </select>
+                    </div>
+
+                    <!-- Pestañas de Estado -->
+                    <div class="inline-flex p-1 bg-slate-100 rounded-xl self-start lg:self-auto overflow-x-auto max-w-full">
+                        <button type="button" onclick="setFilter('Todas')" data-filter="Todas" class="filter-btn active px-4 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-white text-slate-900 shadow-sm transition-all whitespace-nowrap">Todas</button>
+                        <button type="button" onclick="setFilter('Pendiente')" data-filter="Pendiente" class="filter-btn px-4 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-900 transition-all whitespace-nowrap">Pendientes</button>
+                        <button type="button" onclick="setFilter('Entregada')" data-filter="Entregada" class="filter-btn px-4 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-900 transition-all whitespace-nowrap">Entregadas</button>
+                        <button type="button" onclick="setFilter('Anulada')" data-filter="Anulada" class="filter-btn px-4 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-900 transition-all whitespace-nowrap">Anuladas</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tabla Responsiva -->
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="border-b border-slate-200/80 bg-slate-50/50 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                            <th class="py-3.5 px-6">N° NOTA / EMISOR</th>
+                            <th class="py-3.5 px-6">FECHA</th>
+                            <th class="py-3.5 px-6">CLIENTE / DESTINATARIO</th>
+                            <th class="py-3.5 px-6">ÍTEMS / CANT.</th>
+                            <th class="py-3.5 px-6">ESTADO</th>
+                            <th class="py-3.5 px-6 text-right">ACCIONES</th>
+                        </tr>
+                    </thead>
+                    <tbody id="notes-table-body" class="divide-y divide-slate-100 text-sm"></tbody>
+                </table>
+            </div>
+
+            <!-- Estado Vacío -->
+            <div id="empty-state" class="py-14 px-4 text-center">
+                <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
+                    <i data-lucide="inbox" class="w-6 h-6"></i>
+                </div>
+                <p class="text-sm font-semibold text-slate-700">No hay notas de entrega registradas</p>
+                <p class="text-xs text-slate-400 mt-1 max-w-sm mx-auto">Haz clic en "Nueva Nota" para emitir tu primer despacho o carga datos de ejemplo desde "Datos".</p>
+            </div>
+        </section>
+    </main>
+
+    <!-- MODAL: GESTIÓN MULTI-EMPRESA -->
+    <div id="modal-empresa" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-2xl w-full shadow-xl border border-slate-200 overflow-hidden flex flex-col max-h-[90vh]">
+            <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+                <div>
+                    <h3 class="text-base font-bold text-slate-900">Gestión de Empresas Emisoras</h3>
+                    <p class="text-xs text-slate-500">Agrega, edita o selecciona la empresa activa para emitir notas</p>
+                </div>
+                <button type="button" onclick="closeModal('modal-empresa')" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div class="p-6 overflow-y-auto space-y-6">
+                <div>
+                    <div class="flex items-center justify-between mb-2.5">
+                        <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Empresas Registradas (<span id="companies-count">4</span>)</span>
+                    </div>
+                    <div id="companies-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+                </div>
+
+                <form id="form-empresa" onsubmit="saveCompanyInfo(event)" class="bg-slate-50 p-4 rounded-xl border border-slate-200/80 space-y-3.5">
+                    <div class="flex items-center justify-between">
+                        <h4 id="company-form-title" class="text-xs font-bold uppercase tracking-wider text-slate-700">Registrar Nueva Empresa</h4>
+                        <button type="button" id="btn-cancel-edit-comp" onclick="resetCompanyForm()" class="hidden text-xs text-blue-600 hover:underline font-medium">Cancelar edición</button>
+                    </div>
+                    <input type="hidden" id="comp-id" value="">
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Nombre / Razón Social *</label>
+                        <input type="text" id="comp-name" required placeholder="Ej. Comercializadora Norte C.A." class="w-full px-3.5 py-2 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">RIF / Cédula</label>
+                            <input type="text" id="comp-rif" placeholder="Ej. J-31423813-2" class="w-full px-3.5 py-2 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Teléfono</label>
+                            <input type="text" id="comp-phone" placeholder="Ej. (0212) 000-0000" class="w-full px-3.5 py-2 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Dirección Fiscal</label>
+                        <textarea id="comp-address" rows="2" placeholder="Dirección completa de la empresa..." class="w-full px-3.5 py-2 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"></textarea>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Formato de Nota de Entrega</label>
+                            <select id="comp-template" class="w-full px-3.5 py-2 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
+                                <option value="satvicos">Formato Satvicos (Con Bultos)</option>
+                                <option value="eshe">Formato ESHE Importaciones</option>
+                                <option value="costal">Formato Industrias El Costal</option>
+                                <option value="tricolor">Formato Tricolor</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Logo Personalizado (Opcional)</label>
+                            <input type="file" id="comp-logo-file" accept="image/*" class="w-full text-xs text-slate-600 file:mr-2.5 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 border border-slate-200 rounded-xl p-1 bg-white">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Sello Húmedo Personalizado (Opcional)</label>
+                        <input type="file" id="comp-stamp-file" accept="image/*" class="w-full text-xs text-slate-600 file:mr-2.5 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100 border border-slate-200 rounded-xl p-1 bg-white">
+                    </div>
+                    <div class="pt-1 flex justify-end gap-2">
+                        <button type="submit" id="btn-save-comp" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold transition-colors">Agregar Empresa</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: GESTIÓN DE CLIENTES CON CÓDIGO SUNAGRO (INDEPENDIENTE POR EMPRESA) -->
+    <div id="modal-clientes" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-2xl w-full shadow-xl border border-slate-200 overflow-hidden flex flex-col max-h-[90vh]">
+            <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+                <div>
+                    <h3 class="text-base font-bold text-slate-900">Catálogo de Clientes y Códigos SUNAGRO</h3>
+                    <p class="text-xs text-slate-500">Empresa activa: <span id="modal-clients-company-name" class="font-semibold text-blue-700"></span></p>
+                </div>
+                <button type="button" onclick="closeModal('modal-clientes')" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div class="p-6 overflow-y-auto space-y-5">
+                <!-- Buscador de Clientes -->
+                <div class="relative">
+                    <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                    <input type="text" id="search-clients-input" oninput="renderClientsList()" placeholder="Buscar cliente por nombre, RIF, SUNAGRO o estado..." class="w-full pl-10 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
+                </div>
+
+                <div>
+                    <div class="flex items-center justify-between mb-2.5">
+                        <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Clientes de esta Empresa (<span id="clients-count">0</span>)</span>
+                    </div>
+                    <div id="clients-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-56 overflow-y-auto pr-1"></div>
+                </div>
+
+                <form id="form-cliente" onsubmit="saveClientInfo(event)" class="bg-slate-50 p-4 rounded-xl border border-slate-200/80 space-y-3.5">
+                    <div class="flex items-center justify-between">
+                        <h4 id="client-form-title" class="text-xs font-bold uppercase tracking-wider text-slate-700">Registrar Nuevo Cliente</h4>
+                        <button type="button" id="btn-cancel-edit-client" onclick="resetClientForm()" class="hidden text-xs text-blue-600 hover:underline font-medium">Cancelar edición</button>
+                    </div>
+                    <input type="hidden" id="client-id" value="">
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                        <div class="sm:col-span-2">
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Razón Social / Nombre del Cliente *</label>
+                            <input type="text" id="client-name" required placeholder="Ej. Inversiones La Gran Cosecha C.A." class="w-full px-3.5 py-2 bg-white border border-slate-200 rounded-xl text-sm uppercase focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">RIF / Cédula *</label>
+                            <input type="text" id="client-rif" required placeholder="Ej. J-40123456-7" class="w-full px-3.5 py-2 bg-white border border-slate-200 rounded-xl text-sm uppercase focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Código SUNAGRO *</label>
+                            <input type="text" id="client-sunagro" required placeholder="Ej. 00145892" class="w-full px-3.5 py-2 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Estado de Destino</label>
+                            <select id="client-state" class="w-full px-3.5 py-2 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
+                                <option value="">Seleccione Estado...</option>
+                                <option value="Amazonas">Amazonas</option>
+                                <option value="Anzoátegui">Anzoátegui</option>
+                                <option value="Apure">Apure</option>
+                                <option value="Aragua">Aragua</option>
+                                <option value="Barinas">Barinas</option>
+                                <option value="Bolívar">Bolívar</option>
+                                <option value="Carabobo">Carabobo</option>
+                                <option value="Cojedes">Cojedes</option>
+                                <option value="Delta Amacuro">Delta Amacuro</option>
+                                <option value="Distrito Capital">Distrito Capital</option>
+                                <option value="Falcón">Falcón</option>
+                                <option value="Guárico">Guárico</option>
+                                <option value="La Guaira">La Guaira</option>
+                                <option value="Lara">Lara</option>
+                                <option value="Mérida">Mérida</option>
+                                <option value="Miranda">Miranda</option>
+                                <option value="Monagas">Monagas</option>
+                                <option value="Nueva Esparta">Nueva Esparta</option>
+                                <option value="Portuguesa">Portuguesa</option>
+                                <option value="Sucre">Sucre</option>
+                                <option value="Táchira">Táchira</option>
+                                <option value="Trujillo">Trujillo</option>
+                                <option value="Yaracuy">Yaracuy</option>
+                                <option value="Zulia">Zulia</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Empresa Asignada *</label>
+                        <select id="client-company-id" class="w-full px-3.5 py-2 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"></select>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Dirección Fiscal / Entrega</label>
+                        <textarea id="client-address" rows="2" placeholder="Dirección completa de recepción..." class="w-full px-3.5 py-2 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"></textarea>
+                    </div>
+
+                    <div class="pt-1 flex justify-end gap-2">
+                        <button type="submit" id="btn-save-client" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold transition-colors">Guardar Cliente</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: GESTIÓN DE PRODUCTOS (INDEPENDIENTE POR EMPRESA) -->
+    <div id="modal-productos" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-2xl w-full shadow-xl border border-slate-200 overflow-hidden flex flex-col max-h-[90vh]">
+            <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+                <div>
+                    <h3 class="text-base font-bold text-slate-900">Catálogo de Productos</h3>
+                    <p class="text-xs text-slate-500">Empresa activa: <span id="modal-products-company-name" class="font-semibold text-blue-700"></span></p>
+                </div>
+                <button type="button" onclick="closeModal('modal-productos')" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div class="p-6 overflow-y-auto space-y-5">
+                <!-- Buscador de Productos -->
+                <div class="relative">
+                    <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                    <input type="text" id="search-products-input" oninput="renderProductsList()" placeholder="Buscar producto por rubro, código, descripción o unidad..." class="w-full pl-10 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
+                </div>
+
+                <div>
+                    <div class="flex items-center justify-between mb-2.5">
+                        <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Productos de esta Empresa (<span id="products-count">0</span>)</span>
+                    </div>
+                    <div id="products-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-56 overflow-y-auto pr-1"></div>
+                </div>
+
+                <form id="form-producto" onsubmit="saveProductInfo(event)" class="bg-slate-50 p-4 rounded-xl border border-slate-200/80 space-y-3.5">
+                    <div class="flex items-center justify-between">
+                        <h4 id="product-form-title" class="text-xs font-bold uppercase tracking-wider text-slate-700">Registrar Nuevo Producto</h4>
+                        <button type="button" id="btn-cancel-edit-product" onclick="resetProductForm()" class="hidden text-xs text-blue-600 hover:underline font-medium">Cancelar edición</button>
+                    </div>
+                    <input type="hidden" id="prod-id" value="">
+
+                    <div class="grid grid-cols-1 sm:grid-cols-4 gap-3.5">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Producto / Rubro *</label>
+                            <input type="text" id="prod-category" list="rubros-list" required placeholder="Ej. PASTA" class="w-full px-3.5 py-2 bg-white border border-slate-200 rounded-xl text-sm uppercase focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
+                            <datalist id="rubros-list">
+                                <option value="PASTA">
+                                <option value="ARROZ">
+                                <option value="HARINA">
+                                <option value="ACEITE">
+                                <option value="AZÚCAR">
+                                <option value="GRANOS">
+                            </datalist>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Código *</label>
+                            <input type="text" id="prod-code" required placeholder="Ej. S01PAST02011" class="w-full px-3.5 py-2 bg-white border border-slate-200 rounded-xl text-sm uppercase focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
+                        </div>
+                        <div class="sm:col-span-2">
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Artículo *</label>
+                            <input type="text" id="prod-desc" required placeholder="Ej. PASTA DOGA 20X500GR" class="w-full px-3.5 py-2 bg-white border border-slate-200 rounded-xl text-sm uppercase focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Unidad de Medida *</label>
+                            <input type="text" id="prod-pack" required value="Bulto" placeholder="Ej. Bulto / Fardo / Caja / Unidad" class="w-full px-3.5 py-2 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Empresa Asignada *</label>
+                            <select id="prod-company-id" class="w-full px-3.5 py-2 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"></select>
+                        </div>
+                    </div>
+
+                    <div class="pt-1 flex justify-end gap-2">
+                        <button type="submit" id="btn-save-product" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold transition-colors">Guardar Producto</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: NUEVA / EDITAR NOTA DE ENTREGA -->
+    <div id="modal-nueva-nota" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-3xl w-full shadow-xl border border-slate-200 overflow-hidden flex flex-col max-h-[90vh]">
+            <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+                <div>
+                    <h3 id="modal-note-title" class="text-base font-bold text-slate-900">Emitir Nueva Nota de Entrega</h3>
+                    <p class="text-xs text-slate-500">Emisor: <span id="modal-note-emitter" class="font-semibold text-slate-700"></span> • Correlativo: <span id="modal-note-number" class="font-semibold text-blue-600">NE-0001</span></p>
+                </div>
+                <button type="button" onclick="closeModal('modal-nueva-nota')" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <form id="form-nueva-nota" onsubmit="saveNewNote(event)" class="p-6 overflow-y-auto space-y-5">
+                <input type="hidden" id="note-edit-id" value="">
+
+                <!-- Selector Rápido de Cliente Registrado (de la empresa activa) -->
+                <div class="bg-blue-50/70 border border-blue-200/80 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                    <div class="flex items-center gap-2 text-blue-800">
+                        <i data-lucide="user-check" class="w-4 h-4 flex-shrink-0"></i>
+                        <span class="text-xs font-bold">Autocompletar Cliente Registrado:</span>
+                    </div>
+                    <select id="select-saved-client" onchange="applySavedClient(this.value)" class="flex-1 max-w-md px-3 py-1.5 bg-white border border-blue-200 rounded-lg text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500/20">
+                        <option value="">-- Seleccionar cliente del catálogo (o llenar manual) --</option>
+                    </select>
+                </div>
+
+                <!-- Datos del Destinatario -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Cliente / Destinatario *</label>
+                        <input type="text" id="note-client" required placeholder="Nombre de la empresa o cliente" class="w-full px-3.5 py-2 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">RIF / Cédula *</label>
+                        <input type="text" id="note-rif" required placeholder="J-00000000-0" class="w-full px-3.5 py-2 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Dirección de Entrega *</label>
+                        <input type="text" id="note-address" required placeholder="Ubicación física de recepción" class="w-full px-3.5 py-2 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Fecha de Emisión *</label>
+                        <input type="date" id="note-date" required class="w-full px-3.5 py-2 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Estado de Destino *</label>
+                        <select id="note-dest-state" required class="w-full px-3.5 py-2 border border-slate-200 rounded-xl text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
+                            <option value="">Seleccione el Estado...</option>
+                            <option value="Amazonas">Amazonas</option>
+                            <option value="Anzoátegui">Anzoátegui</option>
+                            <option value="Apure">Apure</option>
+                            <option value="Aragua">Aragua</option>
+                            <option value="Barinas">Barinas</option>
+                            <option value="Bolívar">Bolívar</option>
+                            <option value="Carabobo">Carabobo</option>
+                            <option value="Cojedes">Cojedes</option>
+                            <option value="Delta Amacuro">Delta Amacuro</option>
+                            <option value="Distrito Capital">Distrito Capital</option>
+                            <option value="Falcón">Falcón</option>
+                            <option value="Guárico">Guárico</option>
+                            <option value="La Guaira">La Guaira</option>
+                            <option value="Lara">Lara</option>
+                            <option value="Mérida">Mérida</option>
+                            <option value="Miranda">Miranda</option>
+                            <option value="Monagas">Monagas</option>
+                            <option value="Nueva Esparta">Nueva Esparta</option>
+                            <option value="Portuguesa">Portuguesa</option>
+                            <option value="Sucre">Sucre</option>
+                            <option value="Táchira">Táchira</option>
+                            <option value="Trujillo">Trujillo</option>
+                            <option value="Yaracuy">Yaracuy</option>
+                            <option value="Zulia">Zulia</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Código Sunagro</label>
+                        <input type="text" id="note-sunagro" placeholder="Ej. 00012345" class="w-full px-3.5 py-2 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
+                    </div>
+                </div>
+
+                <!-- Lista de Ítems -->
+                <div>
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                        <label class="text-xs font-bold uppercase tracking-wider text-slate-600">Detalle de Productos / Ítems</label>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <select id="select-product-category" onchange="filterSavedProductsByCategory(this.value)" class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200/70 border border-slate-200 rounded-lg text-xs font-semibold text-slate-700 focus:outline-none">
+                                <option value="">Rubro: Todos</option>
+                            </select>
+                            <select id="select-saved-product" onchange="addSavedProductRow(this.value); this.value='';" class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200/70 border border-slate-200 rounded-lg text-xs font-medium text-slate-700 focus:outline-none max-w-[260px]">
+                                <option value="">+ Seleccionar artículo...</option>
+                            </select>
+                            <button type="button" onclick="addItemRow()" class="text-xs font-semibold text-blue-600 hover:text-blue-700 flex items-center gap-1">
+                                <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i>
+                                <span>Fila Manual</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="border border-slate-200 rounded-xl overflow-x-auto">
+                        <table class="w-full text-left border-collapse min-w-[540px]">
+                            <thead>
+                                <tr class="bg-slate-50 border-b border-slate-200 text-[10px] font-bold text-slate-500 uppercase">
+                                    <th class="py-2 px-2 w-24">Producto/Rubro</th>
+                                    <th class="py-2 px-2 w-28">Código</th>
+                                    <th class="py-2 px-2">Artículo</th>
+                                    <th class="py-2 px-2 w-20 text-center">Cant.</th>
+                                    <th class="py-2 px-2 w-32 text-center">Unidad de Medida</th>
+                                    <th class="py-2 px-2 w-8"></th>
+                                </tr>
+                            </thead>
+                            <tbody id="items-container" class="divide-y divide-slate-100"></tbody>
+                            <tfoot>
+                                <tr class="bg-slate-50 border-t border-slate-200 text-xs font-bold text-slate-800">
+                                    <td colspan="3" class="py-2 px-3 text-right">Total Unidades:</td>
+                                    <td id="form-total-units" class="py-2 px-2 text-center text-blue-600">0</td>
+                                    <td class="py-2 px-2 text-center text-slate-500">bultos/unid.</td>
+                                    <td></td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Observaciones / Transporte</label>
+                    <input type="text" id="note-obs" placeholder="Ej. Placa de vehículo, nombre del chofer o indicaciones de entrega..." class="w-full px-3.5 py-2 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
+                </div>
+
+                <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2.5">
+                    <button type="button" onclick="previewDraftNote()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-sm font-semibold flex items-center gap-1.5 transition-colors">
+                        <i data-lucide="eye" class="w-4 h-4 text-blue-600"></i>
+                        <span>Vista Previa antes de emitir</span>
+                    </button>
+                    <div class="flex items-center gap-2.5">
+                        <button type="button" onclick="closeModal('modal-nueva-nota')" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100">Cancelar</button>
+                        <button type="submit" id="btn-save-note" class="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold shadow-sm shadow-blue-600/20">Emitir Nota de Entrega</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: DATOS / EXPORTACIÓN -->
+    <div id="modal-datos" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-lg w-full shadow-xl border border-slate-200 overflow-hidden flex flex-col max-h-[90vh]">
+            <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+                <div>
+                    <h3 class="text-base font-bold text-slate-900">Gestión de Datos y Respaldos</h3>
+                    <p class="text-xs text-slate-500">Exporta o restaura tus registros de notas, clientes y productos</p>
+                </div>
+                <button type="button" onclick="closeModal('modal-datos')" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="p-6 space-y-4 overflow-y-auto">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <button type="button" onclick="exportFullBackupJSON()" class="p-3 rounded-xl border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/50 text-left flex items-center gap-2.5 transition-all">
+                        <div class="w-9 h-9 rounded-lg bg-indigo-100 text-indigo-600 flex items-center justify-center flex-shrink-0">
+                            <i data-lucide="file-json" class="w-4 h-4"></i>
+                        </div>
+                        <div>
+                            <p class="text-xs font-semibold text-slate-900">Descargar Respaldo</p>
+                            <p class="text-[10px] text-slate-500">Guarda todo en archivo JSON</p>
+                        </div>
+                    </button>
+
+                    <label class="cursor-pointer p-3 rounded-xl border border-slate-200 hover:border-amber-300 hover:bg-amber-50/50 text-left flex items-center gap-2.5 transition-all">
+                        <div class="w-9 h-9 rounded-lg bg-amber-100 text-amber-600 flex items-center justify-center flex-shrink-0">
+                            <i data-lucide="upload" class="w-4 h-4"></i>
+                        </div>
+                        <div>
+                            <p class="text-xs font-semibold text-slate-900">Restaurar Respaldo</p>
+                            <p class="text-[10px] text-slate-500">Cargar archivo JSON previo</p>
+                        </div>
+                        <input type="file" accept=".json" onchange="importFullBackupJSON(event)" class="hidden">
+                    </label>
+                </div>
+
+                <button type="button" onclick="loadDemoData(); closeModal('modal-datos');" class="w-full p-3.5 rounded-xl border border-slate-200 hover:border-blue-300 hover:bg-blue-50/50 text-left flex items-center gap-3 transition-all">
+                    <div class="w-10 h-10 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center flex-shrink-0">
+                        <i data-lucide="sparkles" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <p class="text-sm font-semibold text-slate-900">Cargar Datos de Prueba</p>
+                        <p class="text-xs text-slate-500">Agrega notas de ejemplo para probar el sistema</p>
+                    </div>
+                </button>
+
+                <button type="button" onclick="exportCSV()" class="w-full p-3.5 rounded-xl border border-slate-200 hover:border-emerald-300 hover:bg-emerald-50/50 text-left flex items-center gap-3 transition-all">
+                    <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center flex-shrink-0">
+                        <i data-lucide="download" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <p class="text-sm font-semibold text-slate-900">Exportar Historial (CSV)</p>
+                        <p class="text-xs text-slate-500">Descarga tus registros compatibles con Excel</p>
+                    </div>
+                </button>
+
+                <button type="button" onclick="clearAllData()" class="w-full p-3.5 rounded-xl border border-slate-200 hover:border-red-300 hover:bg-red-50/50 text-left flex items-center gap-3 transition-all">
+                    <div class="w-10 h-10 rounded-xl bg-red-100 text-red-600 flex items-center justify-center flex-shrink-0">
+                        <i data-lucide="trash-2" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <p class="text-sm font-semibold text-red-700">Limpiar Historial</p>
+                        <p class="text-xs text-slate-500">Elimina todas las notas registradas</p>
+                    </div>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: VISTA PREVIA E IMPRESIÓN -->
+    <div id="modal-preview" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-4xl w-full shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[92vh]">
+            <div class="px-6 py-3.5 border-b border-slate-100 flex items-center justify-between bg-slate-50 no-print">
+                <div class="flex items-center gap-2">
+                    <span class="text-xs font-bold uppercase tracking-wider text-slate-700">Vista Previa de Comprobante</span>
+                    <span id="preview-template-label" class="text-[11px] font-medium px-2 py-0.5 bg-blue-100 text-blue-700 rounded-md"></span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button type="button" id="btn-download-pdf" onclick="downloadCurrentNotePDF()" class="px-4 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold flex items-center gap-1.5 shadow-sm">
+                        <i data-lucide="file-down" class="w-4 h-4"></i>
+                        <span>Descargar PDF</span>
+                    </button>
+                    <button type="button" onclick="printCurrentNote()" class="px-4 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold flex items-center gap-1.5 shadow-sm">
+                        <i data-lucide="printer" class="w-4 h-4"></i>
+                        <span>Imprimir</span>
+                    </button>
+                    <button type="button" onclick="closeModal('modal-preview')" class="text-slate-400 hover:text-slate-600 p-1.5 rounded-lg">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="p-6 overflow-y-auto bg-white" id="printable-area"></div>
+        </div>
+    </div>
+
+    <!-- MODAL: CAMBIAR MI CLAVE (TODOS LOS USUARIOS) -->
+    <div id="modal-cambiar-clave" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full shadow-xl border border-slate-200 overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+                <div>
+                    <h3 class="text-base font-bold text-slate-900">Cambiar mi Clave</h3>
+                    <p class="text-xs text-slate-500">Actualiza tu contraseña de acceso al sistema</p>
+                </div>
+                <button type="button" onclick="closeModal('modal-cambiar-clave')" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <form id="form-cambiar-clave" onsubmit="handleChangeOwnPassword(event)" class="p-6 space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Clave Actual *</label>
+                    <input type="password" id="own-pass-current" required placeholder="Ingresa tu clave actual" class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Nueva Clave *</label>
+                    <input type="password" id="own-pass-new" required minlength="4" placeholder="Mínimo 4 caracteres" class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Confirmar Nueva Clave *</label>
+                    <input type="password" id="own-pass-confirm" required minlength="4" placeholder="Repite la nueva clave" class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
+                </div>
+                <div class="pt-2 flex justify-end gap-2">
+                    <button type="button" onclick="closeModal('modal-cambiar-clave')" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100">Cancelar</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold">Guardar Clave</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: HISTORIAL DE CAMBIOS DE LA NOTA -->
+    <div id="modal-note-history" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-lg w-full shadow-xl border border-slate-200 overflow-hidden flex flex-col max-h-[85vh]">
+            <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+                <div>
+                    <h3 class="text-base font-bold text-slate-900">Historial de la Nota <span id="hist-note-number" class="text-blue-600"></span></h3>
+                    <p class="text-xs text-slate-500">Registro de quién la creó y quién la modificó con fecha y hora</p>
+                </div>
+                <button type="button" onclick="closeModal('modal-note-history')" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="p-6 overflow-y-auto space-y-3" id="hist-note-timeline"></div>
+        </div>
+    </div>
+
+    <!-- MODAL: GESTIÓN DE USUARIOS Y BITÁCORA (SOLO ADMINISTRADOR) -->
+    <div id="modal-usuarios" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-3xl w-full shadow-xl border border-slate-200 overflow-hidden flex flex-col max-h-[90vh]">
+            <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+                <div>
+                    <h3 class="text-base font-bold text-slate-900">Usuarios, Accesos y Bitácora de Actividad</h3>
+                    <p class="text-xs text-slate-500">Administra cuentas, claves y revisa exactamente qué hace cada usuario</p>
+                </div>
+                <button type="button" onclick="closeModal('modal-usuarios')" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div class="px-6 pt-3 border-b border-slate-100 flex gap-2 bg-slate-50/50">
+                <button type="button" id="tab-btn-users" onclick="switchUsersTab('users')" class="px-4 py-2 text-xs sm:text-sm font-semibold rounded-t-xl border-b-2 border-blue-600 text-blue-700 bg-white">
+                    Gestión de Usuarios (<span id="users-count">1</span>)
+                </button>
+                <button type="button" id="tab-btn-audit" onclick="switchUsersTab('audit')" class="px-4 py-2 text-xs sm:text-sm font-semibold rounded-t-xl border-b-2 border-transparent text-slate-500 hover:text-slate-800">
+                    Bitácora de Actividad (<span id="audit-count">0</span>)
+                </button>
+            </div>
+
+            <!-- Pestaña Usuarios -->
+            <div id="panel-users" class="p-6 overflow-y-auto space-y-5">
+                <div id="users-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+
+                <form id="form-usuario" onsubmit="saveUserInfo(event)" class="bg-slate-50 p-4 rounded-xl border border-slate-200/80 space-y-3.5">
+                    <div class="flex items-center justify-between">
+                        <h4 id="user-form-title" class="text-xs font-bold uppercase tracking-wider text-slate-700">Registrar Nuevo Usuario</h4>
+                        <button type="button" id="btn-cancel-edit-user" onclick="resetUserForm()" class="hidden text-xs text-blue-600 hover:underline font-medium">Cancelar edición</button>
+                    </div>
+                    <input type="hidden" id="user-id" value="">
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Nombre Completo *</label>
+                            <input type="text" id="user-name" required placeholder="Ej. María Pérez" class="w-full px-3.5 py-2 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Usuario (Login) *</label>
+                            <input type="text" id="user-username" required placeholder="Ej. mperez" class="w-full px-3.5 py-2 bg-white border border-slate-200 rounded-xl text-sm lowercase focus:outline-none focus:ring-2 focus:ring-blue-500/20">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Clave *</label>
+                            <input type="text" id="user-password" required minlength="4" placeholder="Ej. 123456" class="w-full px-3.5 py-2 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Rol *</label>
+                            <select id="user-role" class="w-full px-3.5 py-2 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20">
+                                <option value="operador">Operador</option>
+                                <option value="admin">Administrador</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Estado</label>
+                            <select id="user-active" class="w-full px-3.5 py-2 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20">
+                                <option value="true">Activo</option>
+                                <option value="false">Inactivo</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="pt-1 flex justify-end">
+                        <button type="submit" id="btn-save-user" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold">Guardar Usuario</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Pestaña Bitácora -->
+            <div id="panel-audit" class="hidden p-6 overflow-y-auto space-y-4">
+                <div class="flex flex-col sm:flex-row gap-2.5">
+                    <select id="audit-filter-user" onchange="renderAuditLogs()" class="px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-medium text-slate-700 focus:outline-none">
+                        <option value="">Todos los usuarios</option>
+                    </select>
+                    <div class="relative flex-1">
+                        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                        <input type="text" id="audit-search-input" oninput="renderAuditLogs()" placeholder="Buscar acción o detalle..." class="w-full pl-9 pr-3 py-2 bg-white border border-slate-200 rounded-xl text-xs text-slate-800 focus:outline-none">
+                    </div>
+                </div>
+                <div class="border border-slate-200 rounded-xl overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-xs">
+                        <thead>
+                            <tr class="bg-slate-50 border-b border-slate-200 text-[10px] font-bold text-slate-500 uppercase">
+                                <th class="py-2.5 px-3">Fecha / Hora</th>
+                                <th class="py-2.5 px-3">Usuario</th>
+                                <th class="py-2.5 px-3">Acción</th>
+                                <th class="py-2.5 px-3">Detalle</th>
+                            </tr>
+                        </thead>
+                        <tbody id="audit-table-body" class="divide-y divide-slate-100"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- NOTIFICACIÓN TOAST -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none no-print">
+        <div class="bg-slate-900 text-white px-4 py-3 rounded-xl shadow-lg flex items-center gap-2.5 text-sm font-medium">
+            <i id="toast-icon" data-lucide="check-circle-2" class="w-5 h-5 text-emerald-400"></i>
+            <span id="toast-message">Operación exitosa</span>
+        </div>
+    </div>
+
+    <!-- Librería de Iconos Lucide -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Lógica Principal Síncrona -->
+    <script>
+        function renderIcons() {
+            if (window.lucide && typeof window.lucide.createIcons === 'function') {
+                window.lucide.createIcons();
+            }
+        }
+
+        function sortAlpha(arr, key) {
+            return [...(arr || [])].sort((a, b) =>
+                String(a?.[key] || '').localeCompare(String(b?.[key] || ''), 'es', { sensitivity: 'base' })
+            );
+        }
+
+        const defaultCompanies = [
+            {
+                id: 'comp-satvicos',
+                name: 'ALIMENTOS SATVICOS 23-11-1926, C.A.',
+                rif: 'J-31423813-2',
+                phone: '',
+                address: 'CALLE LA LINEA EDIF DEUSTO PISO 1 OF 103 URB PRADO DE MARIA CARACAS DISTRITO CAPITAL ZONA POSTAL 1040',
+                template: 'satvicos'
+            },
+            {
+                id: 'comp-eshe',
+                name: 'ESHE IMPORTACIONES C.A',
+                rif: 'J-30664820-8',
+                phone: '(0212) 690.13.34',
+                address: 'CALLE LA LINEA EDIF EDIFICIO DEUSTO PISO 1 OF 103 URB URBANIZACION PRADO DE MARIA CARACAS DISTRITO CAPITAL ZONA POSTAL 1040',
+                template: 'eshe'
+            },
+            {
+                id: 'comp-costal',
+                name: 'INDUSTRIAS EL COSTAL, C.A.',
+                rif: 'J-50153202-8',
+                phone: '',
+                address: 'AV ORINOCO DE LAS MERCEDES LOCAL S/N, TORRE D&D, PH NO SECTOR CASCO CENTRAL CARACAS MIRANDA ZONA POSTAL 1080',
+                template: 'costal'
+            },
+            {
+                id: 'comp-tricolor',
+                name: 'TRICOLOR',
+                rif: '',
+                phone: '',
+                address: '',
+                template: 'tricolor'
+            }
+        ];
+
+        const defaultClients = [
+            { id: 'cli-oasis', name: 'COMERCIALIZADORA EL OASIS 2017, C.A', rif: 'J-40987735-3', sunagroCode: '872304', destState: '', address: '', companyId: 'comp-satvicos' },
+            { id: 'cli-dufresh', name: 'DISTRIBUIDORA DUFRESH C.A', rif: 'J-50340827-8', sunagroCode: '919284', destState: '', address: '', companyId: 'comp-satvicos' },
+            { id: 'cli-lual', name: 'ALIMENTOS LUAL', rif: 'J-41197584-2', sunagroCode: '878763', destState: '', address: '', companyId: 'comp-satvicos' },
+            { id: 'cli-satvicos', name: 'ALIMENTOS SATVICOS', rif: 'J-31423813-2', sunagroCode: '656404', destState: '', address: '', companyId: 'comp-satvicos' },
+            { id: 'cli-gke', name: 'GRUPO GKE C.A', rif: 'J-50021346-8', sunagroCode: '1042809', destState: '', address: '', companyId: 'comp-satvicos' },
+            { id: 'cli-maizal', name: 'ALIMENTOS EL MAIZAL C.A.', rif: 'J-40848459-5', sunagroCode: '853093', destState: '', address: '', companyId: 'comp-satvicos' },
+            { id: 'cli-lorenzillos', name: 'INVERSIONES LORENZILLOS', rif: 'J-29954082-0', sunagroCode: '740855', destState: '', address: '', companyId: 'comp-satvicos' },
+            { id: 'cli-valenciana', name: 'ALIMENTOS LA VALENCIANA', rif: 'J-40837964-3', sunagroCode: '690212', destState: '', address: '', companyId: 'comp-satvicos' },
+            { id: 'cli-venport', name: 'AGRO INDUSTRIA VENPORT, C.A', rif: 'J-31527533-3', sunagroCode: '603223', destState: '', address: '', companyId: 'comp-satvicos' },
+            { id: 'cli-agroscalidad', name: 'DISTRIBUIDORA Y EMPAQUETADORA AGROS CALIDAD CA', rif: 'J-30614407-2', sunagroCode: '126377', destState: '', address: '', companyId: 'comp-satvicos' },
+            { id: 'cli-costal', name: 'INDUSTRIAS EL COSTAL, C.A.', rif: 'J-30614407-2', sunagroCode: '916895', destState: '', address: '', companyId: 'comp-satvicos' },
+            { id: 'cli-codizulca', name: 'CODIZULCA, C.A', rif: 'J-40987613-6', sunagroCode: '637188', destState: '', address: '', companyId: 'comp-satvicos' }
+        ];
+
+        const defaultProducts = [
+            { id: 'prod-doga-20x500', category: 'PASTA', code: 'S01PAST02011', desc: 'PASTA DOGA 20X500GR', pack: 'Bulto', companyId: 'comp-satvicos' }
+        ];
+
+        const defaultUsers = [
+            { id: 'user-admin', name: 'Administrador Principal', username: 'admin', password: 'admin123', role: 'admin', active: true }
+        ];
+
+        window.appState = {
+            companies: [...defaultCompanies],
+            clients: [...defaultClients],
+            products: [...defaultProducts],
+            users: [...defaultUsers],
+            auditLogs: [],
+            onlineUsers: {},
+            activeCompanyId: 'comp-satvicos',
+            notes: [],
+            currentFilter: 'Todas',
+            noteCounter: 1
+        };
+        window.currentUser = null;
+
+        function renderOnlineUsers() {
+            const bar = document.getElementById('online-users-bar');
+            if (!bar) return;
+
+            if (!window.currentUser || window.currentUser.role !== 'admin') {
+                bar.classList.add('hidden');
+                bar.innerHTML = '';
+                return;
+            }
+
+            const now = Date.now();
+            const activeTimeoutMs = 20 * 1000; // 20 segundos reales de inactividad
+            const rawMap = window.appState.onlineUsers || {};
+            const logoutMap = window.appState.userLastLogout || {};
+            const registeredUsers = window.appState.users || [];
+
+            const activeList = Object.values(rawMap).filter(u => {
+                if (!u || !u.id) return false;
+                if ((now - (u.lastSeen || 0)) > activeTimeoutMs) return false;
+                const lastOut = logoutMap[u.id] || 0;
+                if (lastOut > (u.lastSeen || 0)) return false;
+                const matchedUser = registeredUsers.find(ru => ru.id === u.id);
+                if (matchedUser && matchedUser.active === false) return false;
+                return true;
+            });
+
+            // Garantizar que el administrador actual siempre aparezca en línea
+            if (!activeList.some(u => u.id === window.currentUser.id)) {
+                activeList.unshift({
+                    id: window.currentUser.id,
+                    name: window.currentUser.name,
+                    username: window.currentUser.username,
+                    role: window.currentUser.role,
+                    lastSeen: now
+                });
+            }
+
+            bar.classList.remove('hidden');
+            bar.innerHTML = `
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#06231d] border border-emerald-700/70 text-[#6ee7b7] text-[11px] font-bold whitespace-nowrap">
+                    <span class="w-3 h-3 rounded-full bg-[#134e40] inline-block flex-shrink-0"></span>
+                    <span>Activos ahora (${activeList.length}):</span>
+                </span>
+                ${activeList.map(u => {
+                    const displayName = String(u.name || u.username || 'USUARIO').toUpperCase();
+                    const roleLabel = u.role === 'admin' ? 'ADMIN' : 'OPERADOR';
+                    return `
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#131833] border border-indigo-500/40 text-white text-[11px] font-bold whitespace-nowrap">
+                            <span class="w-2 h-2 rounded-full bg-[#34d399] flex-shrink-0"></span>
+                            <span>${escapeHTML(displayName)}</span>
+                            <span class="text-[#a5b4fc] font-semibold">(${roleLabel})</span>
+                        </span>
+                    `;
+                }).join('')}
+            `;
+        }
+
+        function touchPresenceHeartbeat(shouldPersist = true) {
+            if (!window.currentUser) return;
+            const now = Date.now();
+            const activeTimeoutMs = 20 * 1000;
+            if (!window.appState.onlineUsers || typeof window.appState.onlineUsers !== 'object') {
+                window.appState.onlineUsers = {};
+            }
+            if (!window.appState.userLastLogout || typeof window.appState.userLastLogout !== 'object') {
+                window.appState.userLastLogout = {};
+            }
+
+            // Si el usuario volvió a entrar, borrar su marca de salida previa
+            delete window.appState.userLastLogout[window.currentUser.id];
+
+            // Depurar entradas vencidas o cerradas antes de guardar
+            const cleanedMap = {};
+            Object.entries(window.appState.onlineUsers).forEach(([uid, entry]) => {
+                if (!entry || (now - (entry.lastSeen || 0)) > activeTimeoutMs) return;
+                const lastOut = window.appState.userLastLogout[uid] || 0;
+                if (lastOut > (entry.lastSeen || 0)) return;
+                cleanedMap[uid] = entry;
+            });
+
+            cleanedMap[window.currentUser.id] = {
+                id: window.currentUser.id,
+                name: window.currentUser.name,
+                username: window.currentUser.username,
+                role: window.currentUser.role,
+                lastSeen: now
+            };
+            window.appState.onlineUsers = cleanedMap;
+
+            renderOnlineUsers();
+            if (shouldPersist && typeof window.persistAppState === 'function') {
+                window.persistAppState();
+            }
+        }
+        window.renderOnlineUsers = renderOnlineUsers;
+        window.touchPresenceHeartbeat = touchPresenceHeartbeat;
+
+        setInterval(() => {
+            if (window.currentUser) {
+                touchPresenceHeartbeat(true);
+            } else {
+                renderOnlineUsers();
+            }
+        }, 8000);
+
+        window.addEventListener('beforeunload', () => {
+            if (window.currentUser && window.appState) {
+                const uid = window.currentUser.id;
+                if (window.appState.onlineUsers) delete window.appState.onlineUsers[uid];
+                if (!window.appState.userLastLogout) window.appState.userLastLogout = {};
+                window.appState.userLastLogout[uid] = Date.now();
+                if (typeof window.persistAppState === 'function') {
+                    window.persistAppState();
+                }
+            }
+        });
+
+        window.handleLogout = function() {
+            const exitingUser = window.currentUser;
+            window.currentUser = null;
+            try { sessionStorage.removeItem('despacho_current_user'); } catch (err) {}
+
+            if (exitingUser) {
+                const uid = exitingUser.id;
+                if (!window.appState.onlineUsers || typeof window.appState.onlineUsers !== 'object') {
+                    window.appState.onlineUsers = {};
+                }
+                if (!window.appState.userLastLogout || typeof window.appState.userLastLogout !== 'object') {
+                    window.appState.userLastLogout = {};
+                }
+                delete window.appState.onlineUsers[uid];
+                window.appState.userLastLogout[uid] = Date.now();
+                logUserAction('Cierre de sesión', `Salió ${exitingUser.name} (${exitingUser.username})`);
+                if (typeof window.persistAppState === 'function') {
+                    window.persistAppState();
+                }
+            }
+
+            const form = document.getElementById('form-login');
+            if (form) form.reset();
+            renderOnlineUsers();
+            updateSessionUI();
+        };
+
+        window.handleChangeOwnPassword = function(e) {
+            e.preventDefault();
+            if (!window.currentUser) return;
+            const current = document.getElementById('own-pass-current').value;
+            const next = document.getElementById('own-pass-new').value;
+            const confirm = document.getElementById('own-pass-confirm').value;
+
+            if (current !== window.currentUser.password) {
+                showToast('La clave actual no es correcta', 'error');
+                return;
+            }
+            if (next.length < 4) {
+                showToast('La nueva clave debe tener al menos 4 caracteres', 'error');
+                return;
+            }
+            if (next !== confirm) {
+                showToast('Las nuevas claves no coinciden', 'error');
+                return;
+            }
+
+            const idx = window.appState.users.findIndex(u => u.id === window.currentUser.id);
+            if (idx !== -1) {
+                window.appState.users[idx].password = next;
+                window.currentUser = window.appState.users[idx];
+            }
+            logUserAction('Cambio de clave', `El usuario ${window.currentUser.username} cambió su propia clave`);
+            window.persistAppState();
+            document.getElementById('form-cambiar-clave').reset();
+            closeModal('modal-cambiar-clave');
+            showToast('Clave actualizada correctamente');
+        };
+
+        window.switchUsersTab = function(tab) {
+            const panelUsers = document.getElementById('panel-users');
+            const panelAudit = document.getElementById('panel-audit');
+            const btnUsers = document.getElementById('tab-btn-users');
+            const btnAudit = document.getElementById('tab-btn-audit');
+            if (tab === 'audit') {
+                panelUsers.classList.add('hidden');
+                panelAudit.classList.remove('hidden');
+                btnAudit.className = 'px-4 py-2 text-xs sm:text-sm font-semibold rounded-t-xl border-b-2 border-blue-600 text-blue-700 bg-white';
+                btnUsers.className = 'px-4 py-2 text-xs sm:text-sm font-semibold rounded-t-xl border-b-2 border-transparent text-slate-500 hover:text-slate-800';
+                renderAuditLogs();
+            } else {
+                panelAudit.classList.add('hidden');
+                panelUsers.classList.remove('hidden');
+                btnUsers.className = 'px-4 py-2 text-xs sm:text-sm font-semibold rounded-t-xl border-b-2 border-blue-600 text-blue-700 bg-white';
+                btnAudit.className = 'px-4 py-2 text-xs sm:text-sm font-semibold rounded-t-xl border-b-2 border-transparent text-slate-500 hover:text-slate-800';
+                renderUsersList();
+            }
+        };
+
+        function renderUsersList() {
+            const listEl = document.getElementById('users-list');
+            const countEl = document.getElementById('users-count');
+            const auditCountEl = document.getElementById('audit-count');
+            if (auditCountEl) auditCountEl.textContent = (window.appState.auditLogs || []).length;
+            if (!listEl) return;
+
+            const users = sortAlpha(window.appState.users || [], 'name');
+            if (countEl) countEl.textContent = users.length;
+            listEl.innerHTML = users.map(u => `
+                <div class="p-3 rounded-xl border ${u.active === false ? 'border-red-200 bg-red-50/40' : 'border-slate-200 bg-white'} flex flex-col justify-between gap-2">
+                    <div>
+                        <div class="flex items-start justify-between gap-2">
+                            <p class="text-xs font-bold text-slate-900">${escapeHTML(u.name)}</p>
+                            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${u.role === 'admin' ? 'bg-indigo-100 text-indigo-700' : 'bg-slate-100 text-slate-600'}">${u.role === 'admin' ? 'Admin' : 'Operador'}</span>
+                        </div>
+                        <p class="text-[11px] text-slate-600 mt-0.5">Usuario: <span class="font-mono font-semibold">${escapeHTML(u.username)}</span> • Clave: <span class="font-mono">${escapeHTML(u.password)}</span></p>
+                        <p class="text-[10px] font-semibold mt-0.5 ${u.active === false ? 'text-red-600' : 'text-emerald-600'}">${u.active === false ? 'Inactivo' : 'Activo'}</p>
+                    </div>
+                    <div class="flex items-center justify-end gap-2 pt-1.5 border-t border-slate-100 text-xs">
+                        <button type="button" onclick="editUser('${u.id}')" class="text-blue-600 hover:underline font-medium">Editar</button>
+                        ${u.id !== 'user-admin' ? `<button type="button" onclick="deleteUser('${u.id}')" class="text-red-500 hover:text-red-700 font-medium">Eliminar</button>` : ''}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        window.editUser = function(id) {
+            const u = (window.appState.users || []).find(x => x.id === id);
+            if (!u) return;
+            document.getElementById('user-id').value = u.id;
+            document.getElementById('user-name').value = u.name || '';
+            document.getElementById('user-username').value = u.username || '';
+            document.getElementById('user-password').value = u.password || '';
+            document.getElementById('user-role').value = u.role || 'operador';
+            document.getElementById('user-active').value = u.active === false ? 'false' : 'true';
+            document.getElementById('user-form-title').textContent = 'Editar Usuario';
+            document.getElementById('btn-save-user').textContent = 'Guardar Cambios';
+            document.getElementById('btn-cancel-edit-user').classList.remove('hidden');
+        };
+
+        window.resetUserForm = function() {
+            const form = document.getElementById('form-usuario');
+            if (form) form.reset();
+            const idEl = document.getElementById('user-id');
+            if (idEl) idEl.value = '';
+            const t = document.getElementById('user-form-title');
+            if (t) t.textContent = 'Registrar Nuevo Usuario';
+            const b = document.getElementById('btn-save-user');
+            if (b) b.textContent = 'Guardar Usuario';
+            const c = document.getElementById('btn-cancel-edit-user');
+            if (c) c.classList.add('hidden');
+        };
+
+        window.saveUserInfo = function(e) {
+            e.preventDefault();
+            const id = document.getElementById('user-id').value;
+            const name = document.getElementById('user-name').value.trim();
+            const username = document.getElementById('user-username').value.trim().toLowerCase();
+            const password = document.getElementById('user-password').value;
+            const role = document.getElementById('user-role').value;
+            const active = document.getElementById('user-active').value === 'true';
+
+            const duplicate = (window.appState.users || []).find(u => u.username.toLowerCase() === username && u.id !== id);
+            if (duplicate) {
+                showToast('Ese nombre de usuario ya existe', 'error');
+                return;
+            }
+
+            if (id) {
+                const idx = window.appState.users.findIndex(u => u.id === id);
+                if (idx !== -1) {
+                    window.appState.users[idx] = { ...window.appState.users[idx], name, username, password, role, active };
+                    logUserAction('Editar usuario', `Se editó al usuario ${username} (${role}, ${active ? 'Activo' : 'Inactivo'})`);
+                }
+                showToast('Usuario actualizado');
+            } else {
+                window.appState.users.push({ id: 'user-' + Date.now(), name, username, password, role, active });
+                logUserAction('Crear usuario', `Se creó el usuario ${username} (${role})`);
+                showToast('Usuario creado');
+            }
+            window.persistAppState();
+            resetUserForm();
+            renderUsersList();
+        };
+
+        window.deleteUser = function(id) {
+            const u = (window.appState.users || []).find(x => x.id === id);
+            if (!u || id === 'user-admin') return;
+            window.appState.users = window.appState.users.filter(x => x.id !== id);
+            logUserAction('Eliminar usuario', `Se eliminó el usuario ${u.username}`);
+            window.persistAppState();
+            renderUsersList();
+            showToast('Usuario eliminado');
+        };
+
+        window.renderAuditLogs = function() {
+            const tbody = document.getElementById('audit-table-body');
+            const filterSel = document.getElementById('audit-filter-user');
+            const auditCountEl = document.getElementById('audit-count');
+            const logs = window.appState.auditLogs || [];
+            if (auditCountEl) auditCountEl.textContent = logs.length;
+            if (!tbody) return;
+
+            if (filterSel) {
+                const prev = filterSel.value;
+                const uniqueUsers = [...new Set(logs.map(l => l.username))];
+                filterSel.innerHTML = '<option value="">Todos los usuarios</option>' +
+                    uniqueUsers.map(un => `<option value="${escapeHTML(un)}" ${un === prev ? 'selected' : ''}>${escapeHTML(un)}</option>`).join('');
+            }
+
+            const selectedUser = filterSel?.value || '';
+            const q = (document.getElementById('audit-search-input')?.value || '').toLowerCase().trim();
+            const filtered = logs.filter(l => {
+                if (selectedUser && l.username !== selectedUser) return false;
+                if (!q) return true;
+                return (l.action || '').toLowerCase().includes(q) || (l.detail || '').toLowerCase().includes(q) || (l.userName || '').toLowerCase().includes(q);
+            });
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="4" class="py-6 text-center text-slate-400">No hay registros de actividad.</td></tr>';
+                return;
+            }
+            tbody.innerHTML = filtered.map(l => `
+                <tr class="hover:bg-slate-50">
+                    <td class="py-2 px-3 whitespace-nowrap text-slate-500">${escapeHTML(l.timestamp)}</td>
+                    <td class="py-2 px-3 font-semibold text-slate-800">${escapeHTML(l.userName)} <span class="text-[10px] font-mono text-slate-400">(${escapeHTML(l.username)})</span></td>
+                    <td class="py-2 px-3"><span class="px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 font-semibold">${escapeHTML(l.action)}</span></td>
+                    <td class="py-2 px-3 text-slate-600">${escapeHTML(l.detail)}</td>
+                </tr>
+            `).join('');
+        };
+
+        window.persistAppState = function() {
+            try {
+                localStorage.setItem('despacho_pro_backup', JSON.stringify({
+                    companies: window.appState.companies,
+                    clients: window.appState.clients,
+                    products: window.appState.products,
+                    users: window.appState.users,
+                    auditLogs: window.appState.auditLogs,
+                    activeCompanyId: window.appState.activeCompanyId,
+                    notes: window.appState.notes,
+                    noteCounter: window.appState.noteCounter
+                }));
+            } catch (e) {}
+        };
+
+        function getActiveCompany() {
+            return window.appState.companies.find(c => c.id === window.appState.activeCompanyId) || window.appState.companies[0];
+        }
+
+        function getCompanyClients(companyId) {
+            return window.appState.clients.filter(c => (c.companyId || 'comp-satvicos') === companyId);
+        }
+
+        function getCompanyProducts(companyId) {
+            return window.appState.products.filter(p => (p.companyId || 'comp-satvicos') === companyId);
+        }
+
+        function readFileAsDataURL(file) {
+            return new Promise((resolve) => {
+                if (!file) return resolve(null);
+                const reader = new FileReader();
+                reader.onload = () => resolve(reader.result);
+                reader.onerror = () => resolve(null);
+                reader.readAsDataURL(file);
+            });
+        }
+
+        function populateCompanySelects() {
+            const sorted = sortAlpha(window.appState.companies, 'name');
+            const optionsHTML = sorted.map(c => `<option value="${c.id}">${escapeHTML(c.name)}</option>`).join('');
+            const cliComp = document.getElementById('client-company-id');
+            const prodComp = document.getElementById('prod-company-id');
+            if (cliComp) {
+                cliComp.innerHTML = optionsHTML;
+                cliComp.value = window.appState.activeCompanyId;
+            }
+            if (prodComp) {
+                prodComp.innerHTML = optionsHTML;
+                prodComp.value = window.appState.activeCompanyId;
+            }
+        }
+
+        // --- GESTIÓN DE MODALES ---
+        function openModal(id) {
+            if (id === 'modal-usuarios') {
+                if (!window.currentUser || window.currentUser.role !== 'admin') {
+                    showToast('Solo el Administrador puede acceder a Usuarios y Bitácora', 'error');
+                    return;
+                }
+                resetUserForm();
+                switchUsersTab('users');
+            }
+            if (id === 'modal-empresa') {
+                resetCompanyForm();
+                renderCompaniesList();
+            }
+            if (id === 'modal-clientes') {
+                const active = getActiveCompany();
+                const lbl = document.getElementById('modal-clients-company-name');
+                if (lbl && active) lbl.textContent = active.name;
+                const sInput = document.getElementById('search-clients-input');
+                if (sInput) sInput.value = '';
+                populateCompanySelects();
+                resetClientForm();
+                renderClientsList();
+            }
+            if (id === 'modal-productos') {
+                const active = getActiveCompany();
+                const lbl = document.getElementById('modal-products-company-name');
+                if (lbl && active) lbl.textContent = active.name;
+                const sInput = document.getElementById('search-products-input');
+                if (sInput) sInput.value = '';
+                populateCompanySelects();
+                resetProductForm();
+                renderProductsList();
+            }
+            const modal = document.getElementById(id);
+            if (modal) {
+                modal.classList.remove('hidden');
+                modal.style.display = 'flex';
+            }
+            renderIcons();
+        }
+
+        function logUserAction(action, detail) {
+            if (!window.appState) return;
+            if (!Array.isArray(window.appState.auditLogs)) window.appState.auditLogs = [];
+            const u = window.currentUser;
+            window.appState.auditLogs.unshift({
+                id: 'log-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+                timestamp: new Date().toLocaleString('es-VE'),
+                username: u ? u.username : 'sistema',
+                userName: u ? u.name : 'Sistema',
+                action: action || 'Acción',
+                detail: detail || ''
+            });
+            if (window.appState.auditLogs.length > 500) {
+                window.appState.auditLogs = window.appState.auditLogs.slice(0, 500);
+            }
+        }
+
+        window.handleLogin = function(e) {
+            if (e && typeof e.preventDefault === 'function') e.preventDefault();
+            const usernameInput = document.getElementById('login-username');
+            const passwordInput = document.getElementById('login-password');
+            const errEl = document.getElementById('login-error');
+            const username = (usernameInput ? usernameInput.value : '').trim().toLowerCase();
+            const password = passwordInput ? passwordInput.value : '';
+
+            const users = (window.appState && Array.isArray(window.appState.users) && window.appState.users.length > 0)
+                ? window.appState.users
+                : defaultUsers;
+            const found = users.find(u => String(u.username || '').toLowerCase() === username && u.password === password);
+
+            if (!found) {
+                if (errEl) {
+                    errEl.textContent = 'Usuario o clave incorrectos.';
+                    errEl.classList.remove('hidden');
+                }
+                return false;
+            }
+            if (found.active === false) {
+                if (errEl) {
+                    errEl.textContent = 'Este usuario se encuentra inactivo.';
+                    errEl.classList.remove('hidden');
+                }
+                return false;
+            }
+            if (errEl) errEl.classList.add('hidden');
+
+            window.currentUser = found;
+            try { sessionStorage.setItem('despacho_current_user', found.id); } catch (err) {}
+            logUserAction('Inicio de sesión', `Ingresó ${found.name} (${found.username})`);
+            touchPresenceHeartbeat(false);
+            window.persistAppState();
+            updateSessionUI();
+            renderTable();
+            showToast(`Bienvenido, ${found.name}`);
+            return false;
+        };
+
+        function updateSessionUI() {
+            const loginScreen = document.getElementById('login-screen');
+            const btnUsers = document.getElementById('btn-nav-users');
+            const userLabel = document.getElementById('header-user-name');
+            const u = window.currentUser;
+
+            if (u) {
+                if (loginScreen) loginScreen.classList.add('hidden');
+                if (userLabel) userLabel.textContent = `${u.name} (Salir)`;
+                if (btnUsers) {
+                    if (u.role === 'admin') btnUsers.classList.remove('hidden');
+                    else btnUsers.classList.add('hidden');
+                }
+                renderOnlineUsers();
+            } else {
+                if (loginScreen) loginScreen.classList.remove('hidden');
+                if (btnUsers) btnUsers.classList.add('hidden');
+                renderOnlineUsers();
+            }
+            renderIcons();
+        }
+
+        function closeModal(id) {
+            const modal = document.getElementById(id);
+            if (modal) {
+                modal.classList.add('hidden');
+                modal.style.display = 'none';
+            }
+        }
+
+        // --- GESTIÓN MULTI-EMPRESA ---
+        function switchActiveCompany(companyId) {
+            window.appState.activeCompanyId = companyId;
+            const filterCompEl = document.getElementById('filter-company-select');
+            if (filterCompEl) filterCompEl.value = companyId;
+            window.persistAppState();
+            updateCompanyUI();
+            updateStats();
+            renderTable();
+            const active = getActiveCompany();
+            if (active) showToast(`Empresa activa: ${active.name}`);
+        }
+
+        function updateCompanyUI() {
+            const active = getActiveCompany();
+            if (!active) return;
+
+            const nameEl = document.getElementById('header-company-name');
+            const rifEl = document.getElementById('header-company-rif');
+            const selectEl = document.getElementById('header-company-select');
+            const sortedCompanies = sortAlpha(window.appState.companies, 'name');
+
+            if (nameEl) nameEl.textContent = active.name;
+            if (rifEl) {
+                if (active.rif) {
+                    rifEl.textContent = active.rif;
+                    rifEl.classList.remove('hidden');
+                } else {
+                    rifEl.classList.add('hidden');
+                }
+            }
+
+            if (selectEl) {
+                selectEl.innerHTML = sortedCompanies.map(c =>
+                    `<option value="${c.id}" ${c.id === active.id ? 'selected' : ''}>${escapeHTML(c.name)}</option>`
+                ).join('');
+            }
+
+            const filterCompEl = document.getElementById('filter-company-select');
+            if (filterCompEl) {
+                const prevVal = filterCompEl.value;
+                filterCompEl.innerHTML = '<option value="">Todas las empresas</option>' +
+                    sortedCompanies.map(c =>
+                        `<option value="${c.id}" ${c.id === prevVal ? 'selected' : ''}>${escapeHTML(c.name)}</option>`
+                    ).join('');
+            }
+        }
+
+        function renderCompaniesList() {
+            const listEl = document.getElementById('companies-list');
+            const countEl = document.getElementById('companies-count');
+            if (!listEl) return;
+
+            const sorted = sortAlpha(window.appState.companies, 'name');
+            if (countEl) countEl.textContent = sorted.length;
+            listEl.innerHTML = sorted.map(c => {
+                const isActive = c.id === window.appState.activeCompanyId;
+                return `
+                    <div class="p-3.5 rounded-xl border ${isActive ? 'border-blue-500 bg-blue-50/40' : 'border-slate-200 bg-white'} flex flex-col justify-between gap-2">
+                        <div>
+                            <div class="flex items-start justify-between gap-2">
+                                <p class="text-xs font-bold text-slate-900 leading-snug">${escapeHTML(c.name)}</p>
+                                ${isActive ? '<span class="text-[10px] font-bold px-2 py-0.5 bg-blue-600 text-white rounded-full flex-shrink-0">Activa</span>' : ''}
+                            </div>
+                            <p class="text-[11px] text-slate-500 mt-0.5">RIF: ${c.rif ? escapeHTML(c.rif) : '<span class="italic text-amber-600">Pendiente</span>'}</p>
+                        </div>
+                        <div class="flex items-center justify-between pt-2 border-t border-slate-100 text-xs">
+                            <button type="button" onclick="switchActiveCompany('${c.id}'); renderCompaniesList();" class="text-blue-600 hover:underline font-semibold">Seleccionar</button>
+                            <div class="flex items-center gap-2">
+                                <button type="button" onclick="editCompany('${c.id}')" class="text-slate-500 hover:text-slate-800 font-medium">Editar</button>
+                                ${window.appState.companies.length > 1 ? `<button type="button" onclick="deleteCompany('${c.id}')" class="text-red-500 hover:text-red-700 font-medium">Eliminar</button>` : ''}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function editCompany(id) {
+            const comp = window.appState.companies.find(c => c.id === id);
+            if (!comp) return;
+            document.getElementById('comp-id').value = comp.id;
+            document.getElementById('comp-name').value = comp.name || '';
+            document.getElementById('comp-rif').value = comp.rif || '';
+            document.getElementById('comp-phone').value = comp.phone || '';
+            document.getElementById('comp-address').value = comp.address || '';
+            document.getElementById('comp-template').value = comp.template || 'satvicos';
+            document.getElementById('company-form-title').textContent = 'Editar Empresa';
+            document.getElementById('btn-save-comp').textContent = 'Guardar Cambios';
+            document.getElementById('btn-cancel-edit-comp').classList.remove('hidden');
+        }
+
+        function resetCompanyForm() {
+            const form = document.getElementById('form-empresa');
+            if (form) form.reset();
+            const idEl = document.getElementById('comp-id');
+            if (idEl) idEl.value = '';
+            const titleEl = document.getElementById('company-form-title');
+            if (titleEl) titleEl.textContent = 'Registrar Nueva Empresa';
+            const btnSave = document.getElementById('btn-save-comp');
+            if (btnSave) btnSave.textContent = 'Agregar Empresa';
+            const btnCancel = document.getElementById('btn-cancel-edit-comp');
+            if (btnCancel) btnCancel.classList.add('hidden');
+        }
+
+        async function saveCompanyInfo(e) {
+            e.preventDefault();
+            const id = document.getElementById('comp-id').value;
+            const name = document.getElementById('comp-name').value.trim();
+            const rif = document.getElementById('comp-rif').value.trim().toUpperCase();
+            const phone = document.getElementById('comp-phone').value.trim();
+            const address = document.getElementById('comp-address').value.trim();
+            const template = document.getElementById('comp-template').value;
+
+            const logoFile = document.getElementById('comp-logo-file')?.files[0];
+            const stampFile = document.getElementById('comp-stamp-file')?.files[0];
+            const customLogo = await readFileAsDataURL(logoFile);
+            const customStamp = await readFileAsDataURL(stampFile);
+
+            if (id) {
+                const idx = window.appState.companies.findIndex(c => c.id === id);
+                if (idx !== -1) {
+                    window.appState.companies[idx] = {
+                        ...window.appState.companies[idx],
+                        name, rif, phone, address, template,
+                        ...(customLogo ? { customLogo } : {}),
+                        ...(customStamp ? { customStamp } : {})
+                    };
+                }
+                showToast('Empresa actualizada correctamente');
+            } else {
+                const newComp = {
+                    id: 'comp-' + Date.now(),
+                    name, rif, phone, address, template,
+                    ...(customLogo ? { customLogo } : {}),
+                    ...(customStamp ? { customStamp } : {})
+                };
+                window.appState.companies.push(newComp);
+                window.appState.activeCompanyId = newComp.id;
+                showToast('Nueva empresa registrada');
+            }
+
+            window.persistAppState();
+            updateCompanyUI();
+            resetCompanyForm();
+            renderCompaniesList();
+        }
+
+        function deleteCompany(id) {
+            if (window.appState.companies.length <= 1) return;
+            window.appState.companies = window.appState.companies.filter(c => c.id !== id);
+            if (window.appState.activeCompanyId === id) {
+                window.appState.activeCompanyId = window.appState.companies[0].id;
+            }
+            window.persistAppState();
+            updateCompanyUI();
+            renderCompaniesList();
+            showToast('Empresa eliminada');
+        }
+
+        // --- GESTIÓN DE CLIENTES ---
+        function renderClientsList() {
+            const listEl = document.getElementById('clients-list');
+            const countEl = document.getElementById('clients-count');
+            if (!listEl) return;
+
+            const query = (document.getElementById('search-clients-input')?.value || '').toLowerCase().trim();
+            const companyClients = getCompanyClients(window.appState.activeCompanyId);
+            const filtered = companyClients.filter(c => {
+                if (!query) return true;
+                return (
+                    (c.name || '').toLowerCase().includes(query) ||
+                    (c.rif || '').toLowerCase().includes(query) ||
+                    (c.sunagroCode || '').toLowerCase().includes(query) ||
+                    (c.destState || '').toLowerCase().includes(query)
+                );
+            });
+            const sorted = sortAlpha(filtered, 'name');
+
+            if (countEl) countEl.textContent = sorted.length;
+            if (sorted.length === 0) {
+                listEl.innerHTML = '<p class="col-span-full text-xs text-slate-400 text-center py-6">No hay clientes registrados para esta empresa.</p>';
+                return;
+            }
+
+            listEl.innerHTML = sorted.map(c => `
+                <div class="p-3 rounded-xl border border-slate-200 bg-white flex flex-col justify-between gap-2">
+                    <div>
+                        <p class="text-xs font-bold text-slate-900 leading-snug">${escapeHTML(c.name)}</p>
+                        <p class="text-[11px] text-slate-600 mt-0.5">RIF: <span class="font-semibold">${escapeHTML(c.rif)}</span> • SUNAGRO: <span class="font-mono font-bold text-blue-700">${escapeHTML(c.sunagroCode || 'N/A')}</span></p>
+                        ${c.destState ? `<p class="text-[10px] text-slate-400 mt-0.5">Estado: ${escapeHTML(c.destState)}</p>` : ''}
+                    </div>
+                    <div class="flex items-center justify-end gap-2 pt-1.5 border-t border-slate-100 text-xs">
+                        <button type="button" onclick="editClient('${c.id}')" class="text-blue-600 hover:underline font-medium">Editar</button>
+                        <button type="button" onclick="deleteClient('${c.id}')" class="text-red-500 hover:text-red-700 font-medium">Eliminar</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function editClient(id) {
+            const cli = window.appState.clients.find(c => c.id === id);
+            if (!cli) return;
+            document.getElementById('client-id').value = cli.id;
+            document.getElementById('client-name').value = cli.name || '';
+            document.getElementById('client-rif').value = cli.rif || '';
+            document.getElementById('client-sunagro').value = cli.sunagroCode || '';
+            document.getElementById('client-state').value = cli.destState || '';
+            document.getElementById('client-address').value = cli.address || '';
+            const compSel = document.getElementById('client-company-id');
+            if (compSel) compSel.value = cli.companyId || window.appState.activeCompanyId;
+            document.getElementById('client-form-title').textContent = 'Editar Cliente';
+            document.getElementById('btn-save-client').textContent = 'Guardar Cambios';
+            document.getElementById('btn-cancel-edit-client').classList.remove('hidden');
+
+            const form = document.getElementById('form-cliente');
+            if (form) form.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            document.getElementById('client-name').focus();
+        }
+
+        function resetClientForm() {
+            const form = document.getElementById('form-cliente');
+            if (form) form.reset();
+            const idEl = document.getElementById('client-id');
+            if (idEl) idEl.value = '';
+            const compSel = document.getElementById('client-company-id');
+            if (compSel) compSel.value = window.appState.activeCompanyId;
+            const titleEl = document.getElementById('client-form-title');
+            if (titleEl) titleEl.textContent = 'Registrar Nuevo Cliente';
+            const btnSave = document.getElementById('btn-save-client');
+            if (btnSave) btnSave.textContent = 'Guardar Cliente';
+            const btnCancel = document.getElementById('btn-cancel-edit-client');
+            if (btnCancel) btnCancel.classList.add('hidden');
+        }
+
+        function saveClientInfo(e) {
+            e.preventDefault();
+            const id = document.getElementById('client-id').value;
+            const name = document.getElementById('client-name').value.trim().toUpperCase();
+            const rif = document.getElementById('client-rif').value.trim().toUpperCase();
+            const sunagroCode = document.getElementById('client-sunagro').value.trim();
+            const destState = document.getElementById('client-state').value;
+            const address = document.getElementById('client-address').value.trim();
+            const companyId = document.getElementById('client-company-id')?.value || window.appState.activeCompanyId;
+
+            if (id) {
+                const idx = window.appState.clients.findIndex(c => c.id === id);
+                if (idx !== -1) {
+                    window.appState.clients[idx] = { ...window.appState.clients[idx], name, rif, sunagroCode, destState, address, companyId };
+                }
+                showToast('Cliente actualizado');
+            } else {
+                window.appState.clients.push({
+                    id: 'cli-' + Date.now(),
+                    name, rif, sunagroCode, destState, address, companyId
+                });
+                showToast('Cliente guardado en la empresa');
+            }
+
+            window.persistAppState();
+            resetClientForm();
+            renderClientsList();
+        }
+
+        function deleteClient(id) {
+            window.appState.clients = window.appState.clients.filter(c => c.id !== id);
+            window.persistAppState();
+            renderClientsList();
+            showToast('Cliente eliminado');
+        }
+
+        // --- GESTIÓN DE PRODUCTOS ---
+        function renderProductsList() {
+            const listEl = document.getElementById('products-list');
+            const countEl = document.getElementById('products-count');
+            if (!listEl) return;
+
+            const query = (document.getElementById('search-products-input')?.value || '').toLowerCase().trim();
+            const companyProds = getCompanyProducts(window.appState.activeCompanyId);
+            const filtered = companyProds.filter(p => {
+                if (!query) return true;
+                return (
+                    (p.category || '').toLowerCase().includes(query) ||
+                    (p.code || '').toLowerCase().includes(query) ||
+                    (p.desc || '').toLowerCase().includes(query) ||
+                    (p.pack || '').toLowerCase().includes(query)
+                );
+            });
+            const sorted = sortAlpha(filtered, 'desc');
+
+            if (countEl) countEl.textContent = sorted.length;
+            if (sorted.length === 0) {
+                listEl.innerHTML = '<p class="col-span-full text-xs text-slate-400 text-center py-6">No hay productos registrados para esta empresa.</p>';
+                return;
+            }
+
+            listEl.innerHTML = sorted.map(p => `
+                <div class="p-3 rounded-xl border border-slate-200 bg-white flex flex-col justify-between gap-2">
+                    <div>
+                        <div class="flex items-center justify-between gap-1.5 mb-1">
+                            <span class="text-[10px] font-bold px-2 py-0.5 bg-indigo-50 text-indigo-700 rounded-md uppercase">${escapeHTML(p.category || 'GENERAL')}</span>
+                            <span class="text-[11px] font-mono font-bold text-slate-600">${escapeHTML(p.code)}</span>
+                        </div>
+                        <p class="text-xs font-bold text-slate-900">${escapeHTML(p.desc)}</p>
+                        <p class="text-[11px] text-slate-500 mt-0.5">Unidad de Medida: ${escapeHTML(p.pack)}</p>
+                    </div>
+                    <div class="flex items-center justify-end gap-2 pt-1.5 border-t border-slate-100 text-xs">
+                        <button type="button" onclick="editProduct('${p.id}')" class="text-blue-600 hover:underline font-medium">Editar</button>
+                        <button type="button" onclick="deleteProduct('${p.id}')" class="text-red-500 hover:text-red-700 font-medium">Eliminar</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function editProduct(id) {
+            const prod = window.appState.products.find(p => p.id === id);
+            if (!prod) return;
+            document.getElementById('prod-id').value = prod.id;
+            document.getElementById('prod-category').value = prod.category || 'PASTA';
+            document.getElementById('prod-code').value = prod.code || '';
+            document.getElementById('prod-desc').value = prod.desc || '';
+            document.getElementById('prod-pack').value = prod.pack || 'Bulto';
+            const compSel = document.getElementById('prod-company-id');
+            if (compSel) compSel.value = prod.companyId || window.appState.activeCompanyId;
+            document.getElementById('product-form-title').textContent = 'Editar Producto';
+            document.getElementById('btn-save-product').textContent = 'Guardar Cambios';
+            document.getElementById('btn-cancel-edit-product').classList.remove('hidden');
+        }
+
+        function resetProductForm() {
+            const form = document.getElementById('form-producto');
+            if (form) form.reset();
+            const idEl = document.getElementById('prod-id');
+            if (idEl) idEl.value = '';
+            const compSel = document.getElementById('prod-company-id');
+            if (compSel) compSel.value = window.appState.activeCompanyId;
+            const titleEl = document.getElementById('product-form-title');
+            if (titleEl) titleEl.textContent = 'Registrar Nuevo Producto';
+            const btnSave = document.getElementById('btn-save-product');
+            if (btnSave) btnSave.textContent = 'Guardar Producto';
+            const btnCancel = document.getElementById('btn-cancel-edit-product');
+            if (btnCancel) btnCancel.classList.add('hidden');
+        }
+
+        function saveProductInfo(e) {
+            e.preventDefault();
+            const id = document.getElementById('prod-id').value;
+            const category = document.getElementById('prod-category').value.trim().toUpperCase();
+            const code = document.getElementById('prod-code').value.trim().toUpperCase();
+            const desc = document.getElementById('prod-desc').value.trim().toUpperCase();
+            const pack = document.getElementById('prod-pack').value.trim() || 'Bulto';
+            const companyId = document.getElementById('prod-company-id')?.value || window.appState.activeCompanyId;
+
+            if (id) {
+                const idx = window.appState.products.findIndex(p => p.id === id);
+                if (idx !== -1) {
+                    window.appState.products[idx] = { ...window.appState.products[idx], category, code, desc, pack, companyId };
+                }
+                showToast('Producto actualizado');
+            } else {
+                window.appState.products.push({
+                    id: 'prod-' + Date.now(),
+                    category, code, desc, pack, companyId
+                });
+                showToast('Producto registrado en la empresa');
+            }
+
+            window.persistAppState();
+            resetProductForm();
+            renderProductsList();
+        }
+
+        function deleteProduct(id) {
+            window.appState.products = window.appState.products.filter(p => p.id !== id);
+            window.persistAppState();
+            renderProductsList();
+            showToast('Producto eliminado');
+        }
+
+        // --- EMISIÓN Y EDICIÓN DE NOTAS ---
+        function populateSavedClientsDropdown(companyId = window.appState.activeCompanyId) {
+            const selectEl = document.getElementById('select-saved-client');
+            if (!selectEl) return;
+            const sorted = sortAlpha(getCompanyClients(companyId), 'name');
+            selectEl.innerHTML = '<option value="">-- Seleccionar cliente del catálogo (o llenar manual) --</option>' +
+                sorted.map(c =>
+                    `<option value="${c.id}">${escapeHTML(c.name)} (${escapeHTML(c.rif)} • SUNAGRO: ${escapeHTML(c.sunagroCode || 'N/A')})</option>`
+                ).join('');
+        }
+
+        function applySavedClient(clientId) {
+            if (!clientId) return;
+            const cli = window.appState.clients.find(c => c.id === clientId);
+            if (!cli) return;
+
+            document.getElementById('note-client').value = cli.name || '';
+            document.getElementById('note-rif').value = cli.rif || '';
+            document.getElementById('note-sunagro').value = cli.sunagroCode || '';
+            if (cli.address) document.getElementById('note-address').value = cli.address;
+            if (cli.destState) document.getElementById('note-dest-state').value = cli.destState;
+            showToast(`Datos de ${cli.name} cargados`);
+        }
+
+        function populateProductCategoriesAndItems(selectedCategory = '', companyId = window.appState.activeCompanyId) {
+            const catSelect = document.getElementById('select-product-category');
+            const prodSelect = document.getElementById('select-saved-product');
+            if (!prodSelect) return;
+
+            const companyProds = getCompanyProducts(companyId);
+
+            if (catSelect) {
+                const categories = [...new Set(companyProds.map(p => (p.category || 'GENERAL').toUpperCase()))]
+                    .sort((a, b) => a.localeCompare(b, 'es', { sensitivity: 'base' }));
+                catSelect.innerHTML = '<option value="">Rubro: Todos</option>' +
+                    categories.map(cat => `<option value="${escapeHTML(cat)}" ${cat === selectedCategory ? 'selected' : ''}>Rubro: ${escapeHTML(cat)}</option>`).join('');
+            }
+
+            const filteredProds = sortAlpha(
+                selectedCategory
+                    ? companyProds.filter(p => (p.category || 'GENERAL').toUpperCase() === selectedCategory)
+                    : companyProds,
+                'desc'
+            );
+
+            prodSelect.innerHTML = '<option value="">+ Seleccionar artículo...</option>' +
+                filteredProds.map(p =>
+                    `<option value="${p.id}">[${escapeHTML(p.code)}] ${escapeHTML(p.desc)} (${escapeHTML(p.pack)})</option>`
+                ).join('');
+        }
+
+        function filterSavedProductsByCategory(category) {
+            populateProductCategoriesAndItems(category, window.appState.activeCompanyId);
+        }
+
+        function openNewNoteModal() {
+            const form = document.getElementById('form-nueva-nota');
+            if (form) form.reset();
+
+            const editIdEl = document.getElementById('note-edit-id');
+            if (editIdEl) editIdEl.value = '';
+            const titleEl = document.getElementById('modal-note-title');
+            if (titleEl) titleEl.textContent = 'Emitir Nueva Nota de Entrega';
+            const btnEl = document.getElementById('btn-save-note');
+            if (btnEl) btnEl.textContent = 'Emitir Nota de Entrega';
+
+            const active = getActiveCompany();
+            const emitterEl = document.getElementById('modal-note-emitter');
+            const numEl = document.getElementById('modal-note-number');
+            const dateEl = document.getElementById('note-date');
+
+            if (emitterEl && active) emitterEl.textContent = active.name;
+            if (numEl) numEl.textContent = 'NE-' + String(window.appState.noteCounter).padStart(4, '0');
+            if (dateEl) dateEl.value = new Date().toISOString().split('T')[0];
+
+            populateSavedClientsDropdown(window.appState.activeCompanyId);
+            populateProductCategoriesAndItems('', window.appState.activeCompanyId);
+
+            const container = document.getElementById('items-container');
+            if (container) {
+                container.innerHTML = '';
+                addItemRow();
+            }
+
+            const modal = document.getElementById('modal-nueva-nota');
+            if (modal) {
+                modal.classList.remove('hidden');
+                modal.style.display = 'flex';
+            }
+            renderIcons();
+        }
+
+        function editNote(id) {
+            const note = window.appState.notes.find(n => n.id === id);
+            if (!note) return;
+
+            const form = document.getElementById('form-nueva-nota');
+            if (form) form.reset();
+
+            const companyId = note.emitter?.id || window.appState.activeCompanyId;
+            document.getElementById('note-edit-id').value = note.id;
+            document.getElementById('modal-note-title').textContent = `Modificar Nota ${note.number}`;
+            document.getElementById('btn-save-note').textContent = 'Guardar Cambios';
+            document.getElementById('modal-note-emitter').textContent = note.emitter?.name || '';
+            document.getElementById('modal-note-number').textContent = note.number;
+
+            document.getElementById('note-client').value = note.client || '';
+            document.getElementById('note-rif').value = note.rif || '';
+            document.getElementById('note-address').value = note.address || '';
+            document.getElementById('note-date').value = note.date || new Date().toISOString().split('T')[0];
+            document.getElementById('note-dest-state').value = note.destState || '';
+            document.getElementById('note-sunagro').value = note.sunagro === 'N/A' ? '' : (note.sunagro || '');
+            document.getElementById('note-obs').value = note.obs || '';
+
+            populateSavedClientsDropdown(companyId);
+            populateProductCategoriesAndItems('', companyId);
+
+            const container = document.getElementById('items-container');
+            if (container) {
+                container.innerHTML = '';
+                if (Array.isArray(note.items) && note.items.length > 0) {
+                    note.items.forEach(it => addItemRow(it));
+                } else {
+                    addItemRow();
+                }
+            }
+
+            const modal = document.getElementById('modal-nueva-nota');
+            if (modal) {
+                modal.classList.remove('hidden');
+                modal.style.display = 'flex';
+            }
+            renderIcons();
+        }
+
+        function addSavedProductRow(productId) {
+            if (!productId) return;
+            const prod = window.appState.products.find(p => p.id === productId);
+            if (!prod) return;
+
+            const container = document.getElementById('items-container');
+            if (container && container.children.length === 1) {
+                const firstRow = container.children[0];
+                const firstDesc = firstRow.querySelector('.item-desc')?.value.trim();
+                const firstCode = firstRow.querySelector('.item-code')?.value.trim();
+                if (!firstDesc && !firstCode) {
+                    firstRow.remove();
+                }
+            }
+
+            addItemRow({
+                category: prod.category || 'PASTA',
+                code: prod.code || '',
+                desc: prod.desc || '',
+                qty: 1,
+                pack: prod.pack || 'Bulto'
+            });
+        }
+
+        function addItemRow(prefill = null) {
+            const container = document.getElementById('items-container');
+            if (!container) return;
+
+            const qty = prefill ? prefill.qty : 1;
+
+            const tr = document.createElement('tr');
+            tr.className = 'item-row hover:bg-slate-50/50';
+            tr.innerHTML = `
+                <td class="p-1.5">
+                    <input type="text" value="${escapeHTML(prefill?.category || '')}" placeholder="PASTA" class="item-category w-full px-2 py-1.5 border border-slate-200 rounded-lg text-xs uppercase focus:outline-none focus:border-blue-500">
+                </td>
+                <td class="p-1.5">
+                    <input type="text" value="${escapeHTML(prefill?.code || '')}" placeholder="CÓDIGO" class="item-code w-full px-2 py-1.5 border border-slate-200 rounded-lg text-xs font-mono uppercase focus:outline-none focus:border-blue-500">
+                </td>
+                <td class="p-1.5">
+                    <input type="text" value="${escapeHTML(prefill?.desc || '')}" placeholder="Descripción del artículo..." class="item-desc w-full px-2 py-1.5 border border-slate-200 rounded-lg text-xs uppercase focus:outline-none focus:border-blue-500">
+                </td>
+                <td class="p-1.5">
+                    <input type="number" min="1" step="1" value="${qty}" oninput="recalculateFormTotals()" class="item-qty w-full px-2 py-1.5 border border-slate-200 rounded-lg text-xs text-center font-semibold focus:outline-none focus:border-blue-500">
+                </td>
+                <td class="p-1.5">
+                    <input type="text" value="${escapeHTML(prefill?.pack || 'Bulto')}" class="item-pack w-full px-2 py-1.5 border border-slate-200 rounded-lg text-xs text-center focus:outline-none focus:border-blue-500">
+                </td>
+                <td class="p-1.5 text-center">
+                    <button type="button" onclick="removeItemRow(this)" class="text-slate-400 hover:text-red-600 p-1 rounded-lg">
+                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                    </button>
+                </td>
+            `;
+            container.appendChild(tr);
+            recalculateFormTotals();
+            renderIcons();
+        }
+
+        function removeItemRow(btn) {
+            const container = document.getElementById('items-container');
+            if (!container) return;
+            if (container.children.length > 1) {
+                btn.closest('.item-row').remove();
+            } else {
+                const row = btn.closest('.item-row');
+                row.querySelector('.item-category').value = '';
+                row.querySelector('.item-code').value = '';
+                row.querySelector('.item-desc').value = '';
+                row.querySelector('.item-qty').value = 1;
+            }
+            recalculateFormTotals();
+        }
+
+        function recalculateFormTotals() {
+            let totalUnits = 0;
+            document.querySelectorAll('#items-container .item-row').forEach(row => {
+                const qty = parseFloat(row.querySelector('.item-qty').value) || 0;
+                totalUnits += qty;
+            });
+            const unitsEl = document.getElementById('form-total-units');
+            if (unitsEl) unitsEl.textContent = totalUnits;
+        }
+
+        function buildNoteFromForm(isDraft = false) {
+            const editingId = document.getElementById('note-edit-id')?.value || '';
+            const existingNote = editingId ? window.appState.notes.find(n => n.id === editingId) : null;
+
+            const client = document.getElementById('note-client').value.trim();
+            const rif = document.getElementById('note-rif').value.trim().toUpperCase();
+            const address = document.getElementById('note-address').value.trim();
+            const date = document.getElementById('note-date').value;
+            const destState = document.getElementById('note-dest-state').value;
+            const sunagro = document.getElementById('note-sunagro').value.trim();
+            const obs = document.getElementById('note-obs').value.trim();
+
+            if (!isDraft) {
+                if (!client) { showToast('Ingresa el nombre del Cliente / Destinatario', 'error'); return null; }
+                if (!rif) { showToast('Ingresa el RIF o Cédula del cliente', 'error'); return null; }
+                if (!address) { showToast('Ingresa la Dirección de Entrega', 'error'); return null; }
+                if (!destState) { showToast('Selecciona el Estado de Destino', 'error'); return null; }
+            }
+
+            const items = [];
+            let totalUnits = 0;
+
+            document.querySelectorAll('#items-container .item-row').forEach(row => {
+                const category = row.querySelector('.item-category').value.trim().toUpperCase();
+                const code = row.querySelector('.item-code').value.trim().toUpperCase();
+                const desc = row.querySelector('.item-desc').value.trim().toUpperCase();
+                const qty = parseFloat(row.querySelector('.item-qty').value) || 0;
+                const pack = row.querySelector('.item-pack').value.trim() || 'Bulto';
+
+                if (desc || code) {
+                    items.push({ category, code, desc, qty, pack });
+                    totalUnits += qty;
+                }
+            });
+
+            if (!isDraft && items.length === 0) {
+                showToast('Agrega al menos un artículo válido a la nota', 'error');
+                return null;
+            }
+
+            const activeCompany = existingNote?.emitter || getActiveCompany();
+            return {
+                id: existingNote ? existingNote.id : (isDraft ? 'draft-' + Date.now() : 'note-' + Date.now()),
+                number: existingNote ? existingNote.number : 'NE-' + String(window.appState.noteCounter).padStart(4, '0'),
+                date: date || new Date().toISOString().split('T')[0],
+                client: client || 'CLIENTE BORRADOR',
+                rif: rif || 'J-00000000-0',
+                address: address || 'SIN DIRECCIÓN ESPECIFICADA',
+                destState: destState || 'Distrito Capital',
+                sunagro: sunagro || 'N/A',
+                obs,
+                items: items.length ? items : [{ category: 'PASTA', code: 'S01PAST02011', desc: 'ARTÍCULO DE MUESTRA', qty: 1, pack: 'Bulto' }],
+                totalUnits: totalUnits || 1,
+                status: existingNote ? existingNote.status : (isDraft ? 'Borrador' : 'Pendiente'),
+                emitter: { ...activeCompany }
+            };
+        }
+
+        function previewDraftNote() {
+            const draft = buildNoteFromForm(true);
+            if (!draft) return;
+            window.currentPreviewNote = draft;
+            renderNoteDocument(draft);
+            const modal = document.getElementById('modal-preview');
+            if (modal) {
+                modal.classList.remove('hidden');
+                modal.style.display = 'flex';
+            }
+            renderIcons();
+        }
+
+        function saveNewNote(e) {
+            if (e) e.preventDefault();
+            const editingId = document.getElementById('note-edit-id')?.value || '';
+            const note = buildNoteFromForm(false);
+            if (!note) return;
+
+            const nowStr = new Date().toLocaleString('es-VE');
+            const actorName = window.currentUser ? `${window.currentUser.name} (${window.currentUser.username})` : 'Sistema';
+
+            if (editingId) {
+                const idx = window.appState.notes.findIndex(n => n.id === editingId);
+                if (idx !== -1) {
+                    const prev = window.appState.notes[idx];
+                    note.createdBy = prev.createdBy || actorName;
+                    note.createdAt = prev.createdAt || prev.date || nowStr;
+                    note.updatedBy = actorName;
+                    note.updatedAt = nowStr;
+                    note.history = Array.isArray(prev.history) ? [...prev.history] : [
+                        { action: 'Nota creada', user: note.createdBy, timestamp: note.createdAt }
+                    ];
+                    note.history.unshift({
+                        action: 'Nota modificada',
+                        user: actorName,
+                        timestamp: nowStr
+                    });
+                    window.appState.notes[idx] = note;
+                    logUserAction('Editar nota', `Nota ${note.number} (${note.client})`);
+                    showToast(`Nota ${note.number} actualizada correctamente`);
+                }
+            } else {
+                note.createdBy = actorName;
+                note.createdAt = nowStr;
+                note.history = [
+                    { action: 'Nota creada', user: actorName, timestamp: nowStr }
+                ];
+                window.appState.notes.unshift(note);
+                window.appState.noteCounter += 1;
+                logUserAction('Emitir nota', `Nota ${note.number} para ${note.client} (${note.totalUnits} unid.)`);
+                showToast(`Nota ${note.number} emitida correctamente`);
+            }
+
+            window.persistAppState();
+            closeModal('modal-nueva-nota');
+            updateStats();
+            renderTable();
+            viewNote(note.id);
+        }
+
+        // --- TABLA, FILTROS Y MÉTRICAS ---
+        function updateStats() {
+            const notes = window.appState.notes || [];
+            const filterCompany = document.getElementById('filter-company-select')?.value || '';
+            const scoped = filterCompany ? notes.filter(n => n.emitter?.id === filterCompany) : notes;
+
+            const elEmitidas = document.getElementById('stat-emitidas');
+            const elPendientes = document.getElementById('stat-pendientes');
+            const elEntregadas = document.getElementById('stat-entregadas');
+
+            if (elEmitidas) elEmitidas.textContent = scoped.length;
+            if (elPendientes) elPendientes.textContent = scoped.filter(n => n.status === 'Pendiente').length;
+            if (elEntregadas) elEntregadas.textContent = scoped.filter(n => n.status === 'Entregada').length;
+        }
+
+        function openHistorialView() {
+            setFilter('Todas');
+            const filterCompEl = document.getElementById('filter-company-select');
+            if (filterCompEl) filterCompEl.value = '';
+            const searchEl = document.getElementById('search-input');
+            if (searchEl) searchEl.value = '';
+            updateStats();
+            renderTable();
+            const histSection = document.getElementById('historial-section');
+            if (histSection) histSection.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function setFilter(status) {
+            window.appState.currentFilter = status;
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                if (btn.dataset.filter === status) {
+                    btn.classList.add('active', 'bg-white', 'text-slate-900', 'shadow-sm');
+                    btn.classList.remove('text-slate-600');
+                } else {
+                    btn.classList.remove('active', 'bg-white', 'text-slate-900', 'shadow-sm');
+                    btn.classList.add('text-slate-600');
+                }
+            });
+            renderTable();
+        }
+
+        function renderTable() {
+            const tbody = document.getElementById('notes-table-body');
+            const emptyState = document.getElementById('empty-state');
+            const summaryBadge = document.getElementById('historial-summary-badge');
+            if (!tbody) return;
+
+            const query = (document.getElementById('search-input')?.value || '').toLowerCase().trim();
+            const companyFilter = document.getElementById('filter-company-select')?.value || '';
+            const filter = window.appState.currentFilter;
+
+            const filtered = window.appState.notes.filter(note => {
+                const matchesStatus = filter === 'Todas' || note.status === filter;
+                if (!matchesStatus) return false;
+                if (companyFilter && note.emitter?.id !== companyFilter) return false;
+                if (!query) return true;
+
+                const inItems = (note.items || []).some(it =>
+                    (it.desc || '').toLowerCase().includes(query) ||
+                    (it.code || '').toLowerCase().includes(query)
+                );
+                return (
+                    (note.number || '').toLowerCase().includes(query) ||
+                    (note.client || '').toLowerCase().includes(query) ||
+                    (note.rif || '').toLowerCase().includes(query) ||
+                    (note.emitter?.name || '').toLowerCase().includes(query) ||
+                    inItems
+                );
+            });
+
+            const sorted = sortAlpha(filtered, 'client');
+
+            if (summaryBadge) {
+                summaryBadge.textContent = `Mostrando ${sorted.length} de ${window.appState.notes.length} notas`;
+            }
+
+            updateStats();
+
+            if (sorted.length === 0) {
+                tbody.innerHTML = '';
+                if (emptyState) emptyState.classList.remove('hidden');
+                return;
+            }
+
+            if (emptyState) emptyState.classList.add('hidden');
+
+            tbody.innerHTML = sorted.map(note => {
+                let badgeClass = 'bg-amber-50 text-amber-700 border-amber-200';
+                if (note.status === 'Entregada') badgeClass = 'bg-emerald-50 text-emerald-700 border-emerald-200';
+                if (note.status === 'Anulada') badgeClass = 'bg-red-50 text-red-700 border-red-200';
+
+                return `
+                    <tr class="hover:bg-slate-50/80 transition-colors">
+                        <td class="py-3.5 px-6">
+                            <p class="font-bold text-slate-900">${escapeHTML(note.number)}</p>
+                            <p class="text-[11px] text-slate-500 truncate max-w-[180px]">${escapeHTML(note.emitter?.name || '')}</p>
+                            ${note.createdBy ? `<p class="text-[10px] text-indigo-600 font-medium">Creada: ${escapeHTML(note.createdBy)}${note.createdAt ? ' • ' + escapeHTML(note.createdAt) : ''}</p>` : ''}
+                            ${note.updatedBy ? `<p class="text-[10px] text-amber-700 font-medium">Modif.: ${escapeHTML(note.updatedBy)}${note.updatedAt ? ' • ' + escapeHTML(note.updatedAt) : ''}</p>` : ''}
+                        </td>
+                        <td class="py-3.5 px-6 text-slate-600 text-xs font-medium whitespace-nowrap">${escapeHTML(note.date)}</td>
+                        <td class="py-3.5 px-6">
+                            <p class="font-semibold text-slate-800">${escapeHTML(note.client)}</p>
+                            <p class="text-[11px] text-slate-500">RIF: ${escapeHTML(note.rif)} • SUNAGRO: ${escapeHTML(note.sunagro || 'N/A')}</p>
+                        </td>
+                        <td class="py-3.5 px-6">
+                            <span class="font-bold text-slate-800">${note.totalUnits}</span>
+                            <span class="text-xs text-slate-500">unid. (${(note.items || []).length} ítems)</span>
+                        </td>
+                        <td class="py-3.5 px-6">
+                            <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold border ${badgeClass}">
+                                ${escapeHTML(note.status)}
+                            </span>
+                        </td>
+                        <td class="py-3.5 px-6 text-right">
+                            <div class="inline-flex items-center justify-end gap-1">
+                                <button type="button" onclick="openNoteHistory('${note.id}')" title="Ver Historial de Cambios" class="p-1.5 text-slate-500 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors">
+                                    <i data-lucide="history" class="w-4 h-4"></i>
+                                </button>
+                                <button type="button" onclick="editNote('${note.id}')" title="Modificar Nota" class="p-1.5 text-slate-500 hover:text-amber-600 hover:bg-amber-50 rounded-lg transition-colors">
+                                    <i data-lucide="pencil" class="w-4 h-4"></i>
+                                </button>
+                                <button type="button" onclick="viewNote('${note.id}')" title="Ver / Imprimir Comprobante" class="p-1.5 text-slate-500 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors">
+                                    <i data-lucide="printer" class="w-4 h-4"></i>
+                                </button>
+                                <button type="button" onclick="downloadNotePDFById('${note.id}')" title="Descargar PDF" class="p-1.5 text-slate-500 hover:text-emerald-600 hover:bg-emerald-50 rounded-lg transition-colors">
+                                    <i data-lucide="file-down" class="w-4 h-4"></i>
+                                </button>
+                                ${note.status === 'Pendiente' ? `
+                                <button type="button" onclick="changeNoteStatus('${note.id}', 'Entregada')" title="Marcar como Entregada" class="p-1.5 text-slate-500 hover:text-emerald-600 hover:bg-emerald-50 rounded-lg transition-colors">
+                                    <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                                </button>` : ''}
+                                ${note.status !== 'Anulada' ? `
+                                <button type="button" onclick="changeNoteStatus('${note.id}', 'Anulada')" title="Anular Nota" class="p-1.5 text-slate-500 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors">
+                                    <i data-lucide="ban" class="w-4 h-4"></i>
+                                </button>` : ''}
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+            renderIcons();
+        }
+
+        function changeNoteStatus(id, newStatus) {
+            const note = window.appState.notes.find(n => n.id === id);
+            if (!note) return;
+            const nowStr = new Date().toLocaleString('es-VE');
+            const actorName = window.currentUser ? `${window.currentUser.name} (${window.currentUser.username})` : 'Sistema';
+            note.status = newStatus;
+            note.updatedBy = actorName;
+            note.updatedAt = nowStr;
+            if (!Array.isArray(note.history)) {
+                note.history = note.createdBy ? [{ action: 'Nota creada', user: note.createdBy, timestamp: note.createdAt || note.date || nowStr }] : [];
+            }
+            note.history.unshift({
+                action: `Estado cambiado a ${newStatus}`,
+                user: actorName,
+                timestamp: nowStr
+            });
+            logUserAction('Cambiar estado de nota', `Nota ${note.number} -> ${newStatus}`);
+            window.persistAppState();
+            updateStats();
+            renderTable();
+            showToast(`Nota ${note.number} marcada como ${newStatus}`);
+        }
+
+        function openNoteHistory(id) {
+            const note = window.appState.notes.find(n => n.id === id);
+            if (!note) return;
+            const numEl = document.getElementById('hist-note-number');
+            const timeline = document.getElementById('hist-note-timeline');
+            if (numEl) numEl.textContent = note.number;
+            if (timeline) {
+                const entries = Array.isArray(note.history) && note.history.length > 0
+                    ? note.history
+                    : [
+                        ...(note.updatedBy ? [{ action: 'Nota modificada', user: note.updatedBy, timestamp: note.updatedAt || note.date || '' }] : []),
+                        { action: 'Nota creada', user: note.createdBy || 'Sin registro', timestamp: note.createdAt || note.date || '' }
+                    ];
+                timeline.innerHTML = entries.map(ev => `
+                    <div class="p-3 rounded-xl border border-slate-200 bg-slate-50 flex items-start justify-between gap-3">
+                        <div>
+                            <p class="text-xs font-bold text-slate-900">${escapeHTML(ev.action)}</p>
+                            <p class="text-[11px] text-indigo-700 font-semibold mt-0.5">${escapeHTML(ev.user)}</p>
+                        </div>
+                        <span class="text-[10px] font-mono text-slate-500 whitespace-nowrap">${escapeHTML(ev.timestamp)}</span>
+                    </div>
+                `).join('');
+            }
+            openModal('modal-note-history');
+        }
+
+        // --- LOGOS Y SELLOS CORPORATIVOS ---
+        function getSatvicosEmblemSVG(isStamp = false) {
+            const c1 = isStamp ? '#1e293b' : '#0077c8';
+            const c2 = isStamp ? '#1e293b' : '#ee7623';
+            const c3 = isStamp ? '#1e293b' : '#00843d';
+            const boxW = isStamp ? 38 : 54;
+            const boxH = isStamp ? 26 : 38;
+            const gap = isStamp ? 5 : 7;
+
+            return `
+                <div class="flex items-center justify-center" style="gap:${gap}px;">
+                    <svg viewBox="0 0 60 44" style="width:${boxW}px;height:${boxH}px;">
+                        <rect x="0" y="0" width="60" height="44" rx="4" fill="${c1}"/>
+                        <path d="M29 15 L29 8 L31 8 L31 15 Z" fill="#ffffff"/>
+                        <path d="M31 10 C35 5, 43 4, 46 6 C43 10, 36 12, 31 10 Z" fill="#ffffff"/>
+                        <path d="M30 16 C25 13, 14 14, 13 25 C12 35, 19 44, 26 44 C28 44, 29 43, 30 43 C31 43, 32 44, 34 44 C41 44, 48 35, 47 25 C46 14, 35 13, 30 16 Z" fill="#ffffff"/>
+                    </svg>
+                    <svg viewBox="0 0 60 44" style="width:${boxW}px;height:${boxH}px;">
+                        <rect x="0" y="0" width="60" height="44" rx="4" fill="${c2}"/>
+                        <path d="M23 30 L23 14 C23 7, 37 7, 37 14 L37 30 Z" fill="#ffffff"/>
+                        <line x1="27" y1="9" x2="27" y2="29" stroke="${c2}" stroke-width="1.2"/>
+                        <line x1="30" y1="8" x2="30" y2="29" stroke="${c2}" stroke-width="1.2"/>
+                        <line x1="33" y1="9" x2="33" y2="29" stroke="${c2}" stroke-width="1.2"/>
+                        <line x1="23" y1="13" x2="37" y2="13" stroke="${c2}" stroke-width="1.1"/>
+                        <line x1="23" y1="17" x2="37" y2="17" stroke="${c2}" stroke-width="1.1"/>
+                        <line x1="23" y1="21" x2="37" y2="21" stroke="${c2}" stroke-width="1.1"/>
+                        <line x1="23" y1="25" x2="37" y2="25" stroke="${c2}" stroke-width="1.1"/>
+                        <path d="M27 44 C24 34, 21 24, 15 18 C22 20, 26 27, 29 36 L31 36 C34 28, 39 24, 46 27 C41 29, 36 35, 33 44 Z" fill="#ffffff"/>
+                    </svg>
+                    <svg viewBox="0 0 60 44" style="width:${boxW}px;height:${boxH}px;">
+                        <rect x="0" y="0" width="60" height="44" rx="4" fill="${c3}"/>
+                        <path d="M60 11 L47 13 C44 10, 44 6, 48 4 C43 4, 40 8, 41 13 L33 13 C30 9, 28 6, 30 3 C26 5, 25 9, 28 14 C23 14, 17 15, 16 18 C16 20, 21 21, 25 21 L24 26 C21 28, 19 31, 20 34 C22 37, 28 36, 33 34 C37 32, 41 32, 43 35 L43 44 L60 44 Z" fill="#ffffff"/>
+                    </svg>
+                </div>
+            `;
+        }
+
+        function getCompanyLogoHTML(emitter, tpl) {
+            if (emitter && emitter.customLogo) {
+                return `<img src="${emitter.customLogo}" alt="Logo" class="max-h-20 object-contain">`;
+            }
+            if (tpl === 'satvicos') {
+                return `
+                    <div class="inline-flex flex-col items-center select-none" style="width:178px;">
+                        ${getSatvicosEmblemSVG(false)}
+                        <div class="w-full text-center leading-none mt-1">
+                            <div class="text-[16px] font-light text-slate-800 uppercase" style="letter-spacing:0.26em;transform:scaleX(1.06);">ALIMENTOS</div>
+                            <div class="text-[19px] font-black text-slate-900 uppercase mt-0.5" style="letter-spacing:0.11em;transform:scaleX(1.08);">SATVICOS</div>
+                        </div>
+                    </div>
+                `;
+            }
+            if (tpl === 'costal') {
+                return `
+                    <div class="inline-flex items-end gap-2 select-none">
+                        <svg viewBox="0 0 210 72" style="width:168px;height:58px;flex-shrink:0;">
+                            <defs>
+                                <linearGradient id="costal-top-grad" x1="0%" y1="30%" x2="100%" y2="70%">
+                                    <stop offset="0%" stop-color="#9ca3af"/>
+                                    <stop offset="32%" stop-color="#e5e7eb"/>
+                                    <stop offset="65%" stop-color="#4b5563"/>
+                                    <stop offset="100%" stop-color="#374151"/>
+                                </linearGradient>
+                                <linearGradient id="costal-top-shadow" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#4b5563"/>
+                                    <stop offset="70%" stop-color="#374151"/>
+                                    <stop offset="100%" stop-color="#d1d5db"/>
+                                </linearGradient>
+                                <linearGradient id="costal-bot-grad" x1="0%" y1="20%" x2="100%" y2="80%">
+                                    <stop offset="0%" stop-color="#84cc16"/>
+                                    <stop offset="55%" stop-color="#65a30d"/>
+                                    <stop offset="100%" stop-color="#365314"/>
+                                </linearGradient>
+                                <linearGradient id="costal-bot-tip" x1="0%" y1="50%" x2="100%" y2="50%">
+                                    <stop offset="0%" stop-color="#3f6212"/>
+                                    <stop offset="40%" stop-color="#84cc16"/>
+                                    <stop offset="100%" stop-color="#a3e635"/>
+                                </linearGradient>
+                            </defs>
+                            <path d="M 48 34 C 48 11, 128 8, 128 23 C 128 27, 121 30, 108 32 L 106 23 C 111 22, 113 20, 113 18 C 113 13, 62 15, 62 34 Z" fill="url(#costal-top-shadow)"/>
+                            <path d="M 4 38 C 44 37, 88 34, 114 29 C 123 27, 128 25, 128 22 L 128 27 C 127 31, 118 33, 102 35 C 72 38, 35 39, 4 38 Z" fill="url(#costal-top-grad)"/>
+                            <path d="M 55 43 C 55 61, 134 64, 134 46 C 134 40, 126 37, 115 36 L 113 42 C 118 43, 120 45, 120 47 C 120 55, 69 53, 69 43 Z" fill="url(#costal-bot-grad)"/>
+                            <path d="M 55 43 C 56 38, 86 35, 136 35 C 165 35, 192 36, 206 37 C 185 37, 152 38, 120 39 C 86 40, 69 42, 69 44 Z" fill="url(#costal-bot-tip)"/>
+                        </svg>
+                        <div class="text-center leading-tight pb-0.5" style="font-family:'Inter',sans-serif;">
+                            <div class="text-[13px] font-medium tracking-[0.06em] text-slate-900 whitespace-nowrap">INDUSTRIAS EL COSTAL C.A.</div>
+                            <div class="text-[12.5px] font-normal tracking-[0.05em] text-slate-900 mt-0.5">J-50153202-8</div>
+                        </div>
+                    </div>
+                `;
+            }
+            if (tpl === 'eshe') {
+                return `
+                    <div class="inline-block select-none">
+                        <div class="border-2 border-slate-900 px-3 py-1.5 bg-white shadow-sm">
+                            <div class="text-2xl font-light tracking-[0.28em] text-slate-900 leading-none">ESHE</div>
+                            <div class="text-[8px] font-bold tracking-[0.18em] text-slate-800 mt-0.5">IMPORTACIONES, C.A.</div>
+                            <div class="text-[7px] text-slate-600 leading-tight mt-1">
+                                Calle La Línea, Edif. Deusto, Piso 1 Of. 103, Prado de María<br>
+                                Caracas - Venezuela. Zona Postal 1040<br>
+                                Telf.: (0212) 690.13.34
+                            </div>
+                        </div>
+                        <div class="text-[10px] font-bold text-slate-800 mt-0.5">RIF: J-30664820-8</div>
+                    </div>
+                `;
+            }
+            return `
+                <div class="inline-flex flex-col items-center select-none">
+                    <svg viewBox="0 0 120 65" class="w-24 h-12">
+                        <path d="M60 6 C46 22, 46 44, 60 60 C74 44, 74 22, 60 6 Z" fill="#25408f"/>
+                        <path d="M22 24 C22 42, 34 55, 50 58 C48 40, 38 28, 22 24 Z" fill="#facc15"/>
+                        <path d="M98 24 C98 42, 86 55, 70 58 C72 40, 82 28, 98 24 Z" fill="#dc2626"/>
+                        <line x1="42" y1="12" x2="43" y2="20" stroke="#9ca3af" stroke-width="2" stroke-linecap="round"/>
+                        <line x1="33" y1="17" x2="39" y2="22" stroke="#9ca3af" stroke-width="2" stroke-linecap="round"/>
+                        <line x1="78" y1="12" x2="77" y2="20" stroke="#9ca3af" stroke-width="2" stroke-linecap="round"/>
+                        <line x1="87" y1="17" x2="81" y2="22" stroke="#9ca3af" stroke-width="2" stroke-linecap="round"/>
+                    </svg>
+                    <div class="text-center leading-none mt-0.5">
+                        <div class="text-[10px] font-bold tracking-[0.25em] text-slate-800">ALIMENTOS</div>
+                        <div class="text-base font-black tracking-[0.12em] text-slate-950">TRICOLOR</div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function getCompanyStampHTML(emitter, tpl) {
+            if (emitter && emitter.customStamp) {
+                return `<img src="${emitter.customStamp}" alt="Sello" class="max-h-16 object-contain mx-auto">`;
+            }
+            if (tpl === 'eshe') {
+                return `
+                    <div class="text-center font-serif text-[#1e3a8a] leading-tight select-none py-1">
+                        <div class="text-base font-bold tracking-[0.18em]">ESHE</div>
+                        <div class="text-[11px] font-semibold tracking-wider">IMPORTACIONES, C.A.</div>
+                        <div class="text-[11px] font-semibold mt-0.5">RIF.: J-306648208</div>
+                    </div>
+                `;
+            }
+            if (tpl === 'satvicos') {
+                return `
+                    <div class="inline-flex flex-col items-center text-slate-800 leading-none select-none py-0.5" style="width:132px;">
+                        ${getSatvicosEmblemSVG(true)}
+                        <div class="w-full text-center mt-0.5">
+                            <div class="text-[11px] font-normal uppercase" style="letter-spacing:0.24em;">ALIMENTOS</div>
+                            <div class="text-[13px] font-black uppercase mt-0.5" style="letter-spacing:0.12em;">SATVICOS</div>
+                            <div class="text-[10px] font-bold tracking-[0.14em] mt-0.5">23-11-1926, C.A.</div>
+                            <div class="text-[9.5px] font-bold tracking-wider mt-0.5">RIF.: J-31423813-2</div>
+                        </div>
+                    </div>
+                `;
+            }
+            if (tpl === 'costal') {
+                return `
+                    <div class="text-center font-serif text-[#1e3a8a] leading-tight select-none py-1">
+                        <div class="text-sm font-bold tracking-[0.14em]">INDUSTRIAS</div>
+                        <div class="text-sm font-bold tracking-[0.14em]">EL COSTAL, C.A.</div>
+                        <div class="text-[11px] font-semibold mt-0.5">RIF.: J-501532028</div>
+                    </div>
+                `;
+            }
+            return `
+                <div class="text-center text-[10px] text-slate-400 italic py-3 select-none">
+                    (Sello pendiente)
+                </div>
+            `;
+        }
+
+        // --- RENDERIZADO DEL COMPROBANTE ---
+        function renderNoteDocument(note) {
+            const container = document.getElementById('printable-area');
+            const labelEl = document.getElementById('preview-template-label');
+            if (!container) return;
+
+            const emitter = note.emitter || getActiveCompany();
+            const tpl = emitter.template || 'satvicos';
+            if (labelEl) labelEl.textContent = `Formato ${emitter.name}`;
+
+            const logoHTML = getCompanyLogoHTML(emitter, tpl);
+            const stampHTML = getCompanyStampHTML(emitter, tpl);
+
+            const rowsHTML = (note.items || []).map((it, idx) => `
+                <tr class="border-b border-slate-300 text-xs">
+                    <td class="py-2 px-2.5 border-r border-slate-300 font-mono text-center">${escapeHTML(it.code || String(idx + 1).padStart(3, '0'))}</td>
+                    <td class="py-2 px-2.5 border-r border-slate-300 font-medium">${escapeHTML(it.desc)}</td>
+                    <td class="py-2 px-2.5 border-r border-slate-300 text-center font-bold">${it.qty}</td>
+                    <td class="py-2 px-2.5 text-center">${escapeHTML(it.pack || 'Bulto')}</td>
+                </tr>
+            `).join('');
+
+            container.innerHTML = `
+                <div id="note-document-sheet" class="w-full max-w-[760px] mx-auto border-2 border-slate-800 p-6 bg-white text-slate-900">
+                    <div class="flex flex-row items-center justify-between gap-4 pb-4 border-b-2 border-slate-800">
+                        <div class="flex items-center gap-4">${logoHTML}</div>
+                        <div class="text-right flex-shrink-0">
+                            <div class="inline-block px-3 py-1 bg-slate-900 text-white text-xs font-extrabold tracking-widest uppercase">
+                                NOTA DE ENTREGA
+                            </div>
+                            <p class="text-lg font-black text-red-700 mt-1">N° ${escapeHTML(note.number)}</p>
+                            <p class="text-xs font-semibold text-slate-700">Fecha: ${escapeHTML(note.date)}</p>
+                        </div>
+                    </div>
+
+                    <div class="py-2.5 px-3 bg-slate-50 border-b border-slate-300 text-[11px] leading-snug">
+                        <p class="font-bold text-slate-900">${escapeHTML(emitter.name)} ${emitter.rif ? '• RIF: ' + escapeHTML(emitter.rif) : ''}</p>
+                        ${emitter.address ? `<p class="text-slate-600">${escapeHTML(emitter.address)}</p>` : ''}
+                        ${emitter.phone ? `<p class="text-slate-600">Teléfonos: ${escapeHTML(emitter.phone)}</p>` : ''}
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3 p-3.5 border-b-2 border-slate-800 text-xs">
+                        <div class="space-y-1">
+                            <p><span class="font-bold">Cliente / Razón Social:</span> ${escapeHTML(note.client)}</p>
+                            <p><span class="font-bold">RIF / Cédula:</span> ${escapeHTML(note.rif)}</p>
+                            <p><span class="font-bold">Dirección Fiscal / Entrega:</span> ${escapeHTML(note.address)}</p>
+                        </div>
+                        <div class="space-y-1 border-l border-slate-300 pl-3">
+                            <p><span class="font-bold">Estado de Destino:</span> ${escapeHTML(note.destState || 'N/A')}</p>
+                            <p><span class="font-bold">Código SUNAGRO:</span> <span class="font-mono font-bold">${escapeHTML(note.sunagro || 'N/A')}</span></p>
+                            <p><span class="font-bold">Estado del Documento:</span> ${escapeHTML(note.status)}</p>
+                        </div>
+                    </div>
+
+                    <table class="w-full text-left border-collapse border-b-2 border-slate-800">
+                        <thead>
+                            <tr class="bg-slate-100 border-b border-slate-400 text-[11px] font-extrabold uppercase text-slate-800">
+                                <th class="py-2 px-2.5 border-r border-slate-300 text-center w-28">CÓDIGO</th>
+                                <th class="py-2 px-2.5 border-r border-slate-300">DESCRIPCIÓN DEL ARTÍCULO</th>
+                                <th class="py-2 px-2.5 border-r border-slate-300 text-center w-24">CANT.</th>
+                                <th class="py-2 px-2.5 text-center w-36">UNIDAD DE MEDIDA</th>
+                            </tr>
+                        </thead>
+                        <tbody>${rowsHTML}</tbody>
+                        <tfoot>
+                            <tr class="bg-slate-100 font-extrabold text-xs">
+                                <td colspan="2" class="py-2.5 px-3 border-r border-slate-300 text-right uppercase">Total Despachado:</td>
+                                <td class="py-2.5 px-2.5 border-r border-slate-300 text-center text-sm">${note.totalUnits}</td>
+                                <td class="py-2.5 px-2.5 text-center">Bultos / Unid.</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+
+                    <div class="p-3 border-b-2 border-slate-800 text-xs">
+                        <span class="font-bold">Observaciones / Datos de Transporte:</span>
+                        <span class="text-slate-700">${note.obs ? escapeHTML(note.obs) : 'Mercancía verificada y despachada conforme.'}</span>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-6 pt-4 px-2 text-xs">
+                        <div class="border border-slate-300 rounded-lg p-3 flex flex-col justify-between min-h-[125px]">
+                            <p class="font-bold text-center uppercase text-[11px] text-slate-700">Despachado Por (Emisor)</p>
+                            <div class="my-1 flex items-center justify-center">${stampHTML}</div>
+                            <div class="border-t border-slate-400 pt-1 text-center text-[10px] text-slate-600">Firma y Sello Autorizado</div>
+                        </div>
+                        <div class="border border-slate-300 rounded-lg p-3 flex flex-col justify-between min-h-[125px]">
+                            <p class="font-bold text-center uppercase text-[11px] text-slate-700">Recibido Conforme (Cliente)</p>
+                            <div class="space-y-2 my-2 text-[10px] text-slate-600">
+                                <p>Nombre: ____________________________</p>
+                                <p>C.I.: ______________ Fecha: __________</p>
+                            </div>
+                            <div class="border-t border-slate-400 pt-1 text-center text-[10px] text-slate-600">Firma y Sello de Recepción</div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function viewNote(id) {
+            const note = window.appState.notes.find(n => n.id === id);
+            if (!note) return;
+            window.currentPreviewNote = note;
+            renderNoteDocument(note);
+            const modal = document.getElementById('modal-preview');
+            if (modal) {
+                modal.classList.remove('hidden');
+                modal.style.display = 'flex';
+            }
+            renderIcons();
+        }
+
+        function printCurrentNote() {
+            const sheet = document.getElementById('note-document-sheet') || document.getElementById('printable-area');
+            if (!sheet) return;
+
+            const note = window.currentPreviewNote;
+            const docTitle = note ? `Nota_Entrega_${note.number}` : 'Nota_de_Entrega';
+            const printWindow = window.open('', '_blank', 'width=900,height=750');
+            if (!printWindow) {
+                window.print();
+                return;
+            }
+
+            printWindow.document.open();
+            printWindow.document.write(`
+                <!DOCTYPE html>
+                <html lang="es">
+                <head>
+                    <meta charset="UTF-8">
+                    <title>${escapeHTML(docTitle)}</title>
+                    <script src="https://cdn.tailwindcss.com"><\/script>
+                    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+                    <style>
+                        body { font-family: 'Inter', sans-serif; background: #ffffff; margin: 0; padding: 16px; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+                        @page { size: letter portrait; margin: 10mm; }
+                    </style>
+                </head>
+                <body>
+                    ${sheet.outerHTML}
+                    <script>window.onload = function() { setTimeout(function() { window.focus(); window.print(); }, 500); };<\/script>
+                </body>
+                </html>
+            `);
+            printWindow.document.close();
+        }
+
+        async function rasterizeSVGsForPDF(container) {
+            const svgs = Array.from(container.querySelectorAll('svg'));
+            await Promise.all(svgs.map(svg => new Promise((resolve) => {
+                try {
+                    const rect = svg.getBoundingClientRect();
+                    const w = Math.round(rect.width) || parseInt(svg.style.width) || 168;
+                    const h = Math.round(rect.height) || parseInt(svg.style.height) || 58;
+
+                    const svgClone = svg.cloneNode(true);
+                    svgClone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+                    svgClone.setAttribute('width', w);
+                    svgClone.setAttribute('height', h);
+
+                    const serializer = new XMLSerializer();
+                    const svgString = serializer.serializeToString(svgClone);
+                    const encoded = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgString);
+
+                    const img = new Image();
+                    img.onload = () => {
+                        try {
+                            const scale = 3;
+                            const canvas = document.createElement('canvas');
+                            canvas.width = w * scale;
+                            canvas.height = h * scale;
+                            const ctx = canvas.getContext('2d');
+                            ctx.scale(scale, scale);
+                            ctx.drawImage(img, 0, 0, w, h);
+
+                            const pngImg = document.createElement('img');
+                            pngImg.src = canvas.toDataURL('image/png');
+                            pngImg.style.width = w + 'px';
+                            pngImg.style.height = h + 'px';
+                            pngImg.style.display = 'block';
+                            pngImg.style.flexShrink = '0';
+                            if (svg.parentNode) svg.parentNode.replaceChild(pngImg, svg);
+                        } catch (err) {}
+                        resolve();
+                    };
+                    img.onerror = () => resolve();
+                    img.src = encoded;
+                } catch (e) { resolve(); }
+            })));
+        }
+
+        async function downloadCurrentNotePDF() {
+            const note = window.currentPreviewNote;
+            if (!note) return;
+            const sheet = document.getElementById('note-document-sheet');
+            if (!sheet || typeof html2pdf === 'undefined') {
+                printCurrentNote();
+                return;
+            }
+
+            showToast('Generando archivo PDF exacto...');
+
+            const wrapper = document.createElement('div');
+            wrapper.style.position = 'fixed';
+            wrapper.style.left = '0';
+            wrapper.style.top = '0';
+            wrapper.style.width = '740px';
+            wrapper.style.background = '#ffffff';
+            wrapper.style.zIndex = '-9999';
+            wrapper.style.margin = '0';
+            wrapper.style.padding = '0';
+
+            const clonedSheet = sheet.cloneNode(true);
+            clonedSheet.style.width = '740px';
+            clonedSheet.style.maxWidth = '740px';
+            clonedSheet.style.margin = '0';
+            clonedSheet.classList.remove('mx-auto');
+            wrapper.appendChild(clonedSheet);
+            document.body.appendChild(wrapper);
+
+            await rasterizeSVGsForPDF(clonedSheet);
+
+            const safeClient = (note.client || 'Cliente').replace(/[^a-zA-Z0-9]/g, '_').slice(0, 25);
+            const opt = {
+                margin: [10, 10, 10, 10],
+                filename: `Nota_Entrega_${note.number}_${safeClient}.pdf`,
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: { scale: 2, useCORS: true, logging: false, x: 0, y: 0, width: 740, scrollX: 0, scrollY: 0, windowWidth: 740 },
+                jsPDF: { unit: 'mm', format: 'letter', orientation: 'portrait' }
+            };
+
+            html2pdf().set(opt).from(clonedSheet).save().then(() => {
+                if (wrapper.parentNode) wrapper.parentNode.removeChild(wrapper);
+                showToast('Archivo PDF descargado');
+            }).catch(() => {
+                if (wrapper.parentNode) wrapper.parentNode.removeChild(wrapper);
+                showToast('No se pudo generar el PDF directo, abriendo impresión...', 'error');
+                printCurrentNote();
+            });
+        }
+
+        function downloadNotePDFById(id) {
+            const note = window.appState.notes.find(n => n.id === id);
+            if (!note) return;
+            window.currentPreviewNote = note;
+            renderNoteDocument(note);
+            const modal = document.getElementById('modal-preview');
+            if (modal) {
+                modal.classList.remove('hidden');
+                modal.style.display = 'flex';
+            }
+            renderIcons();
+            setTimeout(() => downloadCurrentNotePDF(), 250);
+        }
+
+        // --- DATOS DE EJEMPLO, CSV Y LIMPIEZA ---
+        function loadDemoData() {
+            const active = getActiveCompany();
+            const sample = {
+                id: 'note-' + Date.now(),
+                number: 'NE-' + String(window.appState.noteCounter).padStart(4, '0'),
+                date: new Date().toISOString().split('T')[0],
+                client: 'COMERCIALIZADORA EL OASIS 2017, C.A',
+                rif: 'J-40987735-3',
+                address: 'Av. Principal Zona Industrial, Local 4',
+                destState: 'Miranda',
+                sunagro: '872304',
+                obs: 'Despacho de muestra',
+                items: [
+                    { category: 'PASTA', code: 'S01PAST02011', desc: 'PASTA DOGA 20X500GR', qty: 50, pack: 'Bulto' }
+                ],
+                totalUnits: 50,
+                status: 'Pendiente',
+                emitter: { ...active }
+            };
+            window.appState.notes.unshift(sample);
+            window.appState.noteCounter += 1;
+            window.persistAppState();
+            updateStats();
+            renderTable();
+            showToast('Nota de prueba cargada');
+        }
+
+        function exportCSV() {
+            if (window.appState.notes.length === 0) {
+                showToast('No hay notas para exportar', 'error');
+                return;
+            }
+            const headers = ['Numero', 'Fecha', 'Empresa Emisora', 'Cliente', 'RIF', 'SUNAGRO', 'Estado Destino', 'Unidades', 'Estado'];
+            const rows = window.appState.notes.map(n => [
+                n.number,
+                n.date,
+                `"${(n.emitter?.name || '').replace(/"/g, '""')}"`,
+                `"${(n.client || '').replace(/"/g, '""')}"`,
+                n.rif,
+                n.sunagro || '',
+                n.destState || '',
+                n.totalUnits,
+                n.status
+            ]);
+            const csv = [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = `Historial_Notas_Entrega_${new Date().toISOString().split('T')[0]}.csv`;
+            link.click();
+            showToast('Historial exportado en CSV');
+        }
+
+        function clearAllData() {
+            window.appState.notes = [];
+            window.appState.noteCounter = 1;
+            window.persistAppState();
+            updateStats();
+            renderTable();
+            closeModal('modal-datos');
+            showToast('Historial limpiado');
+        }
+
+        function exportFullBackupJSON() {
+            const payload = {
+                version: 1,
+                exportedAt: new Date().toISOString(),
+                companies: window.appState.companies,
+                clients: window.appState.clients,
+                products: window.appState.products,
+                activeCompanyId: window.appState.activeCompanyId,
+                notes: window.appState.notes,
+                noteCounter: window.appState.noteCounter
+            };
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = `Respaldo_DespachoPro_${new Date().toISOString().split('T')[0]}.json`;
+            link.click();
+            showToast('Respaldo completo descargado');
+        }
+
+        function importFullBackupJSON(event) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+                try {
+                    const data = JSON.parse(reader.result);
+                    if (Array.isArray(data.companies) && data.companies.length > 0) window.appState.companies = data.companies;
+                    if (Array.isArray(data.clients) && data.clients.length > 0) window.appState.clients = data.clients;
+                    if (Array.isArray(data.products) && data.products.length > 0) window.appState.products = data.products;
+                    if (data.activeCompanyId) window.appState.activeCompanyId = data.activeCompanyId;
+                    if (Array.isArray(data.notes)) window.appState.notes = data.notes;
+                    if (typeof data.noteCounter === 'number') window.appState.noteCounter = data.noteCounter;
+
+                    window.persistAppState();
+                    updateCompanyUI();
+                    updateStats();
+                    renderTable();
+                    closeModal('modal-datos');
+                    showToast('Respaldo restaurado correctamente');
+                } catch (err) {
+                    showToast('El archivo seleccionado no es un respaldo válido', 'error');
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        function escapeHTML(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        let toastTimeout;
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            const msgEl = document.getElementById('toast-message');
+            const iconEl = document.getElementById('toast-icon');
+            if (!toast || !msgEl) return;
+
+            msgEl.textContent = message;
+            if (iconEl) {
+                iconEl.setAttribute('data-lucide', type === 'error' ? 'alert-circle' : 'check-circle-2');
+                iconEl.className = `w-5 h-5 ${type === 'error' ? 'text-red-400' : 'text-emerald-400'}`;
+            }
+            renderIcons();
+
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3000);
+        }
+
+        (function initApp() {
+            try {
+                const saved = JSON.parse(localStorage.getItem('despacho_pro_backup') || 'null');
+                if (saved) {
+                    if (Array.isArray(saved.companies) && saved.companies.length > 0) window.appState.companies = saved.companies;
+                    if (Array.isArray(saved.clients) && saved.clients.length > 0) window.appState.clients = saved.clients;
+                    if (Array.isArray(saved.products) && saved.products.length > 0) window.appState.products = saved.products;
+                    if (Array.isArray(saved.users) && saved.users.length > 0) window.appState.users = saved.users;
+                    if (Array.isArray(saved.auditLogs)) window.appState.auditLogs = saved.auditLogs;
+                    if (saved.activeCompanyId) window.appState.activeCompanyId = saved.activeCompanyId;
+                    if (Array.isArray(saved.notes)) window.appState.notes = saved.notes;
+                    if (typeof saved.noteCounter === 'number') window.appState.noteCounter = saved.noteCounter;
+                }
+                const savedUserId = sessionStorage.getItem('despacho_current_user');
+                if (savedUserId) {
+                    const u = (window.appState.users || []).find(x => x.id === savedUserId && x.active !== false);
+                    if (u) window.currentUser = u;
+                }
+            } catch (e) {}
+
+            updateCompanyUI();
+            updateStats();
+            renderTable();
+            updateSessionUI();
+            renderIcons();
+        })();
+    </script>
+
+    <!-- Módulo de Sincronización en Tiempo Real con Firebase Firestore -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getFirestore, doc, setDoc, getDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyCC0OMYvD5rhR-cZcjtTXt-7ELdpXbUyQE",
+            authDomain: "despachopro.firebaseapp.com",
+            projectId: "despachopro",
+            storageBucket: "despachopro.firebasestorage.app",
+            messagingSenderId: "195599726479",
+            appId: "1:195599726479:web:1fe2b948dee972d4a1bdfa",
+            measurementId: "G-7Z0E91WWK8"
+        };
+
+        function updateCloudBadge(status, text) {
+            const badge = document.getElementById('cloud-status-badge');
+            const dot = document.getElementById('cloud-status-dot');
+            const label = document.getElementById('cloud-status-text');
+            if (!badge || !dot || !label) return;
+
+            label.textContent = text;
+            if (status === 'connected') {
+                badge.className = 'inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 cursor-pointer hover:opacity-90 transition-opacity';
+                dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+            } else if (status === 'error') {
+                badge.className = 'inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-red-50 text-red-700 border border-red-200 cursor-pointer hover:opacity-90 transition-opacity';
+                dot.className = 'w-2 h-2 rounded-full bg-red-500';
+            } else {
+                badge.className = 'inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200 cursor-pointer hover:opacity-90 transition-opacity';
+                dot.className = 'w-2 h-2 rounded-full bg-amber-500 animate-pulse';
+            }
+        }
+
+        try {
+            const app = initializeApp(firebaseConfig);
+            const db = getFirestore(app);
+            const stateDocRef = doc(db, 'despachopro_data', 'principal');
+            let isApplyingRemote = false;
+
+            const saveLocalBackup = () => {
+                try {
+                    localStorage.setItem('despacho_pro_backup', JSON.stringify({
+                        companies: window.appState.companies,
+                        clients: window.appState.clients,
+                        products: window.appState.products,
+                        users: window.appState.users,
+                        auditLogs: window.appState.auditLogs,
+                        activeCompanyId: window.appState.activeCompanyId,
+                        notes: window.appState.notes,
+                        noteCounter: window.appState.noteCounter
+                    }));
+                } catch (e) {}
+            };
+
+            const pushToFirestore = async (notify = false) => {
+                saveLocalBackup();
+                if (isApplyingRemote) return;
+                try {
+                    await setDoc(stateDocRef, {
+                        companies: window.appState.companies,
+                        clients: window.appState.clients,
+                        products: window.appState.products,
+                        users: window.appState.users,
+                        auditLogs: window.appState.auditLogs,
+                        onlineUsers: window.appState.onlineUsers || {},
+                        userLastLogout: window.appState.userLastLogout || {},
+                        activeCompanyId: window.appState.activeCompanyId,
+                        notes: window.appState.notes,
+                        noteCounter: window.appState.noteCounter,
+                        updatedAt: Date.now()
+                    }, { merge: true });
+                    updateCloudBadge('connected', 'Nube Activa (Firebase)');
+                    if (notify && typeof showToast === 'function') {
+                        showToast('Sincronizado con Firebase correctamente');
+                    }
+                } catch (err) {
+                    console.error('Error guardando en Firestore:', err);
+                    updateCloudBadge('error', 'Revisa Reglas Firestore');
+                }
+            };
+
+            window.persistAppState = () => pushToFirestore(false);
+            window.manualFirebaseSync = () => pushToFirestore(true);
+
+            getDoc(stateDocRef).then((snap) => {
+                if (!snap.exists()) {
+                    pushToFirestore(false);
+                }
+            }).catch((err) => {
+                console.error('Error conectando con Firestore:', err);
+                updateCloudBadge('error', 'Activa Firestore / Reglas');
+            });
+
+            onSnapshot(stateDocRef, (snapshot) => {
+                updateCloudBadge('connected', 'Nube Activa (Firebase)');
+                if (!snapshot.exists()) return;
+                const data = snapshot.data();
+                if (!data || !window.appState) return;
+
+                isApplyingRemote = true;
+                try {
+                    if (Array.isArray(data.companies) && data.companies.length > 0) window.appState.companies = data.companies;
+                    if (Array.isArray(data.clients) && data.clients.length > 0) window.appState.clients = data.clients;
+                    if (Array.isArray(data.products) && data.products.length > 0) window.appState.products = data.products;
+                    if (Array.isArray(data.users) && data.users.length > 0) window.appState.users = data.users;
+                    if (Array.isArray(data.auditLogs)) window.appState.auditLogs = data.auditLogs;
+
+                    const mergedLogouts = { ...(window.appState.userLastLogout || {}) };
+                    if (data.userLastLogout && typeof data.userLastLogout === 'object') {
+                        Object.entries(data.userLastLogout).forEach(([uid, ts]) => {
+                            if ((ts || 0) > (mergedLogouts[uid] || 0)) {
+                                mergedLogouts[uid] = ts;
+                            }
+                        });
+                    }
+                    window.appState.userLastLogout = mergedLogouts;
+
+                    if (data.onlineUsers && typeof data.onlineUsers === 'object') {
+                        const now = Date.now();
+                        const activeTimeoutMs = 20 * 1000;
+                        const freshOnline = {};
+                        Object.entries(data.onlineUsers).forEach(([uid, entry]) => {
+                            if (!entry || (now - (entry.lastSeen || 0)) > activeTimeoutMs) return;
+                            const lastOut = mergedLogouts[uid] || 0;
+                            if (lastOut > (entry.lastSeen || 0)) return;
+                            freshOnline[uid] = entry;
+                        });
+                        if (window.currentUser) {
+                            delete mergedLogouts[window.currentUser.id];
+                            freshOnline[window.currentUser.id] = {
+                                id: window.currentUser.id,
+                                name: window.currentUser.name,
+                                username: window.currentUser.username,
+                                role: window.currentUser.role,
+                                lastSeen: now
+                            };
+                        }
+                        window.appState.onlineUsers = freshOnline;
+                    } else {
+                        window.appState.onlineUsers = {};
+                    }
+                    if (data.activeCompanyId) window.appState.activeCompanyId = data.activeCompanyId;
+                    if (Array.isArray(data.notes)) window.appState.notes = data.notes;
+                    if (typeof data.noteCounter === 'number') window.appState.noteCounter = data.noteCounter;
+
+                    saveLocalBackup();
+                    updateCompanyUI();
+                    updateStats();
+                    renderTable();
+                    if (typeof window.renderOnlineUsers === 'function') window.renderOnlineUsers();
+                } finally {
+                    isApplyingRemote = false;
+                }
+            }, (error) => {
+                console.error('Error en tiempo real Firestore:', error);
+                updateCloudBadge('error', 'Revisa Reglas Firestore');
+            });
+        } catch (err) {
+            console.error('Error inicializando Firebase:', err);
+            updateCloudBadge('error', 'Error Firebase');
+        }
+    </script>
+</body>
+</html>
